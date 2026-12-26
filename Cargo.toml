@@ -1,6 +1,6 @@
 [package]
 name = "taiwan-rent-burden"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Taiwan rent burden, social-housing GIS links and rent-subsidy estimate from keyless MOI real-price open data (unofficial)"
 license = "MIT"
