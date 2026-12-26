@@ -1,0 +1,1654 @@
+{
+ "season": "115S3",
+ "generated": "2026-12-26",
+ "source": "MOI real-price registry quarterly batch via plvr.land.moi.gov.tw (data.gov.tw dataset 18703), keyless",
+ "privacy": "Aggregated medians only; address/personal columns dropped, never stored.",
+ "counties": [
+  {
+   "code": "a",
+   "name_zh": "臺北市",
+   "name_en": "Taipei City",
+   "lat": 25.03,
+   "lon": 121.56,
+   "subsidy_zone": "A",
+   "rent_n": 6488,
+   "rent_median": 21500,
+   "rent_per_ping": 1668,
+   "sale_n": 2849,
+   "sale_median": 18000000,
+   "sale_per_ping": 777958,
+   "districts": [
+    {
+     "name_zh": "中山區",
+     "rent_n": 981,
+     "rent_median": 22500
+    },
+    {
+     "name_zh": "大安區",
+     "rent_n": 775,
+     "rent_median": 21000
+    },
+    {
+     "name_zh": "信義區",
+     "rent_n": 603,
+     "rent_median": 25000
+    },
+    {
+     "name_zh": "萬華區",
+     "rent_n": 596,
+     "rent_median": 17650
+    },
+    {
+     "name_zh": "士林區",
+     "rent_n": 536,
+     "rent_median": 21100
+    },
+    {
+     "name_zh": "文山區",
+     "rent_n": 531,
+     "rent_median": 23000
+    },
+    {
+     "name_zh": "內湖區",
+     "rent_n": 522,
+     "rent_median": 19950
+    },
+    {
+     "name_zh": "松山區",
+     "rent_n": 506,
+     "rent_median": 21000
+    },
+    {
+     "name_zh": "大同區",
+     "rent_n": 458,
+     "rent_median": 23000
+    },
+    {
+     "name_zh": "中正區",
+     "rent_n": 411,
+     "rent_median": 21885
+    },
+    {
+     "name_zh": "北投區",
+     "rent_n": 373,
+     "rent_median": 22000
+    },
+    {
+     "name_zh": "南港區",
+     "rent_n": 196,
+     "rent_median": 25000
+    }
+   ]
+  },
+  {
+   "code": "f",
+   "name_zh": "新北市",
+   "name_en": "New Taipei City",
+   "lat": 25.01,
+   "lon": 121.46,
+   "subsidy_zone": "B",
+   "rent_n": 10926,
+   "rent_median": 19100,
+   "rent_per_ping": 875,
+   "sale_n": 4558,
+   "sale_median": 10850000,
+   "sale_per_ping": 451888,
+   "districts": [
+    {
+     "name_zh": "淡水區",
+     "rent_n": 1471,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "板橋區",
+     "rent_n": 1320,
+     "rent_median": 20000
+    },
+    {
+     "name_zh": "中和區",
+     "rent_n": 1264,
+     "rent_median": 21000
+    },
+    {
+     "name_zh": "三重區",
+     "rent_n": 1141,
+     "rent_median": 22000
+    },
+    {
+     "name_zh": "新莊區",
+     "rent_n": 895,
+     "rent_median": 20500
+    },
+    {
+     "name_zh": "新店區",
+     "rent_n": 706,
+     "rent_median": 21500
+    },
+    {
+     "name_zh": "永和區",
+     "rent_n": 642,
+     "rent_median": 20000
+    },
+    {
+     "name_zh": "汐止區",
+     "rent_n": 633,
+     "rent_median": 19900
+    },
+    {
+     "name_zh": "土城區",
+     "rent_n": 507,
+     "rent_median": 22000
+    },
+    {
+     "name_zh": "三峽區",
+     "rent_n": 384,
+     "rent_median": 16150
+    },
+    {
+     "name_zh": "蘆洲區",
+     "rent_n": 376,
+     "rent_median": 21000
+    },
+    {
+     "name_zh": "五股區",
+     "rent_n": 322,
+     "rent_median": 18892
+    },
+    {
+     "name_zh": "樹林區",
+     "rent_n": 269,
+     "rent_median": 19000
+    },
+    {
+     "name_zh": "林口區",
+     "rent_n": 231,
+     "rent_median": 24000
+    },
+    {
+     "name_zh": "鶯歌區",
+     "rent_n": 221,
+     "rent_median": 17800
+    },
+    {
+     "name_zh": "泰山區",
+     "rent_n": 216,
+     "rent_median": 20000
+    },
+    {
+     "name_zh": "三芝區",
+     "rent_n": 134,
+     "rent_median": 8500
+    },
+    {
+     "name_zh": "八里區",
+     "rent_n": 111,
+     "rent_median": 16000
+    },
+    {
+     "name_zh": "瑞芳區",
+     "rent_n": 24,
+     "rent_median": 10000
+    },
+    {
+     "name_zh": "深坑區",
+     "rent_n": 19,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "萬里區",
+     "rent_n": 19,
+     "rent_median": 8500
+    },
+    {
+     "name_zh": "金山區",
+     "rent_n": 18,
+     "rent_median": 11500
+    },
+    {
+     "name_zh": "石門區",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "烏來區",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "石碇區",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "h",
+   "name_zh": "桃園市",
+   "name_en": "Taoyuan City",
+   "lat": 24.99,
+   "lon": 121.3,
+   "subsidy_zone": "B",
+   "rent_n": 10079,
+   "rent_median": 14000,
+   "rent_per_ping": 612,
+   "sale_n": 2680,
+   "sale_median": 7540000,
+   "sale_per_ping": 274144,
+   "districts": [
+    {
+     "name_zh": "中壢區",
+     "rent_n": 2478,
+     "rent_median": 12900
+    },
+    {
+     "name_zh": "桃園區",
+     "rent_n": 2168,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "龜山區",
+     "rent_n": 852,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "八德區",
+     "rent_n": 782,
+     "rent_median": 15150
+    },
+    {
+     "name_zh": "平鎮區",
+     "rent_n": 777,
+     "rent_median": 14500
+    },
+    {
+     "name_zh": "楊梅區",
+     "rent_n": 739,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "觀音區",
+     "rent_n": 620,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "蘆竹區",
+     "rent_n": 592,
+     "rent_median": 11600
+    },
+    {
+     "name_zh": "龍潭區",
+     "rent_n": 430,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "大園區",
+     "rent_n": 347,
+     "rent_median": 15500
+    },
+    {
+     "name_zh": "大溪區",
+     "rent_n": 239,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "新屋區",
+     "rent_n": 55,
+     "rent_median": 14500
+    }
+   ]
+  },
+  {
+   "code": "b",
+   "name_zh": "臺中市",
+   "name_en": "Taichung City",
+   "lat": 24.14,
+   "lon": 120.68,
+   "subsidy_zone": "B",
+   "rent_n": 7535,
+   "rent_median": 11300,
+   "rent_per_ping": 750,
+   "sale_n": 2813,
+   "sale_median": 8950000,
+   "sale_per_ping": 276552,
+   "districts": [
+    {
+     "name_zh": "西屯區",
+     "rent_n": 1185,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "北屯區",
+     "rent_n": 905,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "北區",
+     "rent_n": 882,
+     "rent_median": 11300
+    },
+    {
+     "name_zh": "霧峰區",
+     "rent_n": 781,
+     "rent_median": 6800
+    },
+    {
+     "name_zh": "西區",
+     "rent_n": 571,
+     "rent_median": 10000
+    },
+    {
+     "name_zh": "南屯區",
+     "rent_n": 565,
+     "rent_median": 10700
+    },
+    {
+     "name_zh": "南區",
+     "rent_n": 412,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "大里區",
+     "rent_n": 311,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "太平區",
+     "rent_n": 303,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "東區",
+     "rent_n": 210,
+     "rent_median": 14750
+    },
+    {
+     "name_zh": "中區",
+     "rent_n": 209,
+     "rent_median": 8500
+    },
+    {
+     "name_zh": "龍井區",
+     "rent_n": 206,
+     "rent_median": 6500
+    },
+    {
+     "name_zh": "豐原區",
+     "rent_n": 201,
+     "rent_median": 11800
+    },
+    {
+     "name_zh": "梧棲區",
+     "rent_n": 173,
+     "rent_median": 13600
+    },
+    {
+     "name_zh": "沙鹿區",
+     "rent_n": 118,
+     "rent_median": 5500
+    },
+    {
+     "name_zh": "清水區",
+     "rent_n": 105,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "潭子區",
+     "rent_n": 101,
+     "rent_median": 16000
+    },
+    {
+     "name_zh": "烏日區",
+     "rent_n": 97,
+     "rent_median": 17000
+    },
+    {
+     "name_zh": "大雅區",
+     "rent_n": 75,
+     "rent_median": 16000
+    },
+    {
+     "name_zh": "大肚區",
+     "rent_n": 32,
+     "rent_median": 13900
+    },
+    {
+     "name_zh": "大甲區",
+     "rent_n": 31,
+     "rent_median": 6500
+    },
+    {
+     "name_zh": "神岡區",
+     "rent_n": 19,
+     "rent_median": 10000
+    },
+    {
+     "name_zh": "后里區",
+     "rent_n": 18,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "東勢區",
+     "rent_n": 12,
+     "rent_median": 9650
+    },
+    {
+     "name_zh": "外埔區",
+     "rent_n": 8,
+     "rent_median": null
+    },
+    {
+     "name_zh": "石岡區",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "新社區",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "大安區",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "d",
+   "name_zh": "臺南市",
+   "name_en": "Tainan City",
+   "lat": 22.99,
+   "lon": 120.21,
+   "subsidy_zone": "C",
+   "rent_n": 4339,
+   "rent_median": 12000,
+   "rent_per_ping": 700,
+   "sale_n": 1960,
+   "sale_median": 8380000,
+   "sale_per_ping": 236366,
+   "districts": [
+    {
+     "name_zh": "永康區",
+     "rent_n": 1087,
+     "rent_median": 8500
+    },
+    {
+     "name_zh": "東區",
+     "rent_n": 703,
+     "rent_median": 11500
+    },
+    {
+     "name_zh": "中西區",
+     "rent_n": 416,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "北區",
+     "rent_n": 411,
+     "rent_median": 11000
+    },
+    {
+     "name_zh": "安平區",
+     "rent_n": 273,
+     "rent_median": 16000
+    },
+    {
+     "name_zh": "安南區",
+     "rent_n": 268,
+     "rent_median": 17000
+    },
+    {
+     "name_zh": "南區",
+     "rent_n": 204,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "新市區",
+     "rent_n": 197,
+     "rent_median": 7200
+    },
+    {
+     "name_zh": "仁德區",
+     "rent_n": 186,
+     "rent_median": 10750
+    },
+    {
+     "name_zh": "善化區",
+     "rent_n": 135,
+     "rent_median": 14500
+    },
+    {
+     "name_zh": "歸仁區",
+     "rent_n": 123,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "新營區",
+     "rent_n": 67,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "安定區",
+     "rent_n": 59,
+     "rent_median": 15200
+    },
+    {
+     "name_zh": "佳里區",
+     "rent_n": 31,
+     "rent_median": 16200
+    },
+    {
+     "name_zh": "新化區",
+     "rent_n": 27,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "學甲區",
+     "rent_n": 25,
+     "rent_median": 9500
+    },
+    {
+     "name_zh": "麻豆區",
+     "rent_n": 22,
+     "rent_median": 16250
+    },
+    {
+     "name_zh": "白河區",
+     "rent_n": 21,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "鹽水區",
+     "rent_n": 16,
+     "rent_median": 6350
+    },
+    {
+     "name_zh": "關廟區",
+     "rent_n": 15,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "七股區",
+     "rent_n": 11,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "西港區",
+     "rent_n": 9,
+     "rent_median": null
+    },
+    {
+     "name_zh": "柳營區",
+     "rent_n": 8,
+     "rent_median": null
+    },
+    {
+     "name_zh": "官田區",
+     "rent_n": 7,
+     "rent_median": null
+    },
+    {
+     "name_zh": "六甲區",
+     "rent_n": 6,
+     "rent_median": null
+    },
+    {
+     "name_zh": "後壁區",
+     "rent_n": 4,
+     "rent_median": null
+    },
+    {
+     "name_zh": "玉井區",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "楠西區",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "大內區",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "東山區",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "e",
+   "name_zh": "高雄市",
+   "name_en": "Kaohsiung City",
+   "lat": 22.62,
+   "lon": 120.31,
+   "subsidy_zone": "C",
+   "rent_n": 6847,
+   "rent_median": 13800,
+   "rent_per_ping": 699,
+   "sale_n": 3448,
+   "sale_median": 7500000,
+   "sale_per_ping": 248118,
+   "districts": [
+    {
+     "name_zh": "三民區",
+     "rent_n": 1222,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "楠梓區",
+     "rent_n": 791,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "苓雅區",
+     "rent_n": 710,
+     "rent_median": 13950
+    },
+    {
+     "name_zh": "鳳山區",
+     "rent_n": 581,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "左營區",
+     "rent_n": 571,
+     "rent_median": 18000
+    },
+    {
+     "name_zh": "前鎮區",
+     "rent_n": 546,
+     "rent_median": 11000
+    },
+    {
+     "name_zh": "鼓山區",
+     "rent_n": 420,
+     "rent_median": 17000
+    },
+    {
+     "name_zh": "新興區",
+     "rent_n": 347,
+     "rent_median": 10000
+    },
+    {
+     "name_zh": "小港區",
+     "rent_n": 233,
+     "rent_median": 13500
+    },
+    {
+     "name_zh": "前金區",
+     "rent_n": 219,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "大寮區",
+     "rent_n": 177,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "鹽埕區",
+     "rent_n": 142,
+     "rent_median": 8000
+    },
+    {
+     "name_zh": "大社區",
+     "rent_n": 131,
+     "rent_median": 7500
+    },
+    {
+     "name_zh": "湖內區",
+     "rent_n": 131,
+     "rent_median": 6000
+    },
+    {
+     "name_zh": "岡山區",
+     "rent_n": 119,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "仁武區",
+     "rent_n": 113,
+     "rent_median": 18000
+    },
+    {
+     "name_zh": "橋頭區",
+     "rent_n": 112,
+     "rent_median": 17000
+    },
+    {
+     "name_zh": "鳥松區",
+     "rent_n": 72,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "燕巢區",
+     "rent_n": 60,
+     "rent_median": 10500
+    },
+    {
+     "name_zh": "林園區",
+     "rent_n": 56,
+     "rent_median": 12700
+    },
+    {
+     "name_zh": "大樹區",
+     "rent_n": 24,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "梓官區",
+     "rent_n": 16,
+     "rent_median": 18000
+    },
+    {
+     "name_zh": "路竹區",
+     "rent_n": 15,
+     "rent_median": 13500
+    },
+    {
+     "name_zh": "旗山區",
+     "rent_n": 13,
+     "rent_median": 6600
+    },
+    {
+     "name_zh": "旗津區",
+     "rent_n": 7,
+     "rent_median": null
+    },
+    {
+     "name_zh": "阿蓮區",
+     "rent_n": 6,
+     "rent_median": null
+    },
+    {
+     "name_zh": "茄萣區",
+     "rent_n": 6,
+     "rent_median": null
+    },
+    {
+     "name_zh": "美濃區",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "甲仙區",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "永安區",
+     "rent_n": 2,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "c",
+   "name_zh": "基隆市",
+   "name_en": "Keelung City",
+   "lat": 25.13,
+   "lon": 121.74,
+   "subsidy_zone": "D",
+   "rent_n": 913,
+   "rent_median": 12000,
+   "rent_per_ping": 496,
+   "sale_n": 491,
+   "sale_median": 4900000,
+   "sale_per_ping": 190159,
+   "districts": [
+    {
+     "name_zh": "中正區",
+     "rent_n": 286,
+     "rent_median": 11678
+    },
+    {
+     "name_zh": "安樂區",
+     "rent_n": 183,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "信義區",
+     "rent_n": 120,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "暖暖區",
+     "rent_n": 102,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "七堵區",
+     "rent_n": 84,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "中山區",
+     "rent_n": 79,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "仁愛區",
+     "rent_n": 59,
+     "rent_median": 12000
+    }
+   ]
+  },
+  {
+   "code": "g",
+   "name_zh": "宜蘭縣",
+   "name_en": "Yilan County",
+   "lat": 24.7,
+   "lon": 121.74,
+   "subsidy_zone": "D",
+   "rent_n": 582,
+   "rent_median": 12000,
+   "rent_per_ping": 569,
+   "sale_n": 1080,
+   "sale_median": 8000000,
+   "sale_per_ping": 225081,
+   "districts": [
+    {
+     "name_zh": "宜蘭市",
+     "rent_n": 202,
+     "rent_median": 11000
+    },
+    {
+     "name_zh": "羅東鎮",
+     "rent_n": 138,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "礁溪鄉",
+     "rent_n": 74,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "五結鄉",
+     "rent_n": 67,
+     "rent_median": 13500
+    },
+    {
+     "name_zh": "冬山鄉",
+     "rent_n": 41,
+     "rent_median": 14600
+    },
+    {
+     "name_zh": "蘇澳鎮",
+     "rent_n": 20,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "員山鄉",
+     "rent_n": 17,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "頭城鎮",
+     "rent_n": 13,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "壯圍鄉",
+     "rent_n": 7,
+     "rent_median": null
+    },
+    {
+     "name_zh": "三星鄉",
+     "rent_n": 3,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "j",
+   "name_zh": "新竹縣",
+   "name_en": "Hsinchu County",
+   "lat": 24.83,
+   "lon": 121.01,
+   "subsidy_zone": "B",
+   "rent_n": 351,
+   "rent_median": 15000,
+   "rent_per_ping": 901,
+   "sale_n": 493,
+   "sale_median": 12250000,
+   "sale_per_ping": 271769,
+   "districts": [
+    {
+     "name_zh": "竹北市",
+     "rent_n": 162,
+     "rent_median": 16250
+    },
+    {
+     "name_zh": "湖口鄉",
+     "rent_n": 93,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "新豐鄉",
+     "rent_n": 34,
+     "rent_median": 18000
+    },
+    {
+     "name_zh": "竹東鎮",
+     "rent_n": 32,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "關西鎮",
+     "rent_n": 14,
+     "rent_median": 35000
+    },
+    {
+     "name_zh": "芎林鄉",
+     "rent_n": 10,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "寶山鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "新埔鎮",
+     "rent_n": 3,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "o",
+   "name_zh": "新竹市",
+   "name_en": "Hsinchu City",
+   "lat": 24.8,
+   "lon": 120.97,
+   "subsidy_zone": "B",
+   "rent_n": 446,
+   "rent_median": 13500,
+   "rent_per_ping": 901,
+   "sale_n": 458,
+   "sale_median": 10450000,
+   "sale_per_ping": 325594,
+   "districts": [
+    {
+     "name_zh": "新竹市",
+     "rent_n": 446,
+     "rent_median": 13500
+    }
+   ]
+  },
+  {
+   "code": "k",
+   "name_zh": "苗栗縣",
+   "name_en": "Miaoli County",
+   "lat": 24.49,
+   "lon": 120.82,
+   "subsidy_zone": "D",
+   "rent_n": 336,
+   "rent_median": 13500,
+   "rent_per_ping": 567,
+   "sale_n": 546,
+   "sale_median": 8090000,
+   "sale_per_ping": 210728,
+   "districts": [
+    {
+     "name_zh": "竹南鎮",
+     "rent_n": 120,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "頭份市",
+     "rent_n": 91,
+     "rent_median": 16000
+    },
+    {
+     "name_zh": "苗栗市",
+     "rent_n": 85,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "造橋鄉",
+     "rent_n": 14,
+     "rent_median": 4150
+    },
+    {
+     "name_zh": "後龍鎮",
+     "rent_n": 13,
+     "rent_median": 14500
+    },
+    {
+     "name_zh": "銅鑼鄉",
+     "rent_n": 5,
+     "rent_median": null
+    },
+    {
+     "name_zh": "苑裡鎮",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "公館鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "三義鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "頭屋鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "n",
+   "name_zh": "彰化縣",
+   "name_en": "Changhua County",
+   "lat": 23.99,
+   "lon": 120.48,
+   "subsidy_zone": "D",
+   "rent_n": 578,
+   "rent_median": 12000,
+   "rent_per_ping": 535,
+   "sale_n": 984,
+   "sale_median": 9460000,
+   "sale_per_ping": 223721,
+   "districts": [
+    {
+     "name_zh": "彰化市",
+     "rent_n": 237,
+     "rent_median": 8500
+    },
+    {
+     "name_zh": "員林市",
+     "rent_n": 148,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "大村鄉",
+     "rent_n": 47,
+     "rent_median": 5500
+    },
+    {
+     "name_zh": "鹿港鎮",
+     "rent_n": 28,
+     "rent_median": 14500
+    },
+    {
+     "name_zh": "二林鎮",
+     "rent_n": 24,
+     "rent_median": 20000
+    },
+    {
+     "name_zh": "和美鎮",
+     "rent_n": 21,
+     "rent_median": 10000
+    },
+    {
+     "name_zh": "溪湖鎮",
+     "rent_n": 15,
+     "rent_median": 11000
+    },
+    {
+     "name_zh": "北斗鎮",
+     "rent_n": 11,
+     "rent_median": 15000
+    },
+    {
+     "name_zh": "伸港鄉",
+     "rent_n": 7,
+     "rent_median": null
+    },
+    {
+     "name_zh": "田中鎮",
+     "rent_n": 7,
+     "rent_median": null
+    },
+    {
+     "name_zh": "溪州鄉",
+     "rent_n": 6,
+     "rent_median": null
+    },
+    {
+     "name_zh": "埔心鄉",
+     "rent_n": 5,
+     "rent_median": null
+    },
+    {
+     "name_zh": "埤頭鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "芬園鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "秀水鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "永靖鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "線西鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "花壇鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "社頭鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "芳苑鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "田尾鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "福興鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "大城鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "m",
+   "name_zh": "南投縣",
+   "name_en": "Nantou County",
+   "lat": 23.84,
+   "lon": 120.99,
+   "subsidy_zone": "D",
+   "rent_n": 305,
+   "rent_median": 8600,
+   "rent_per_ping": 527,
+   "sale_n": 422,
+   "sale_median": 8440000,
+   "sale_per_ping": 200931,
+   "districts": [
+    {
+     "name_zh": "草屯鎮",
+     "rent_n": 190,
+     "rent_median": 6500
+    },
+    {
+     "name_zh": "南投市",
+     "rent_n": 52,
+     "rent_median": 14500
+    },
+    {
+     "name_zh": "埔里鎮",
+     "rent_n": 42,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "竹山鎮",
+     "rent_n": 7,
+     "rent_median": null
+    },
+    {
+     "name_zh": "魚池鄉",
+     "rent_n": 6,
+     "rent_median": null
+    },
+    {
+     "name_zh": "名間鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "集集鎮",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "國姓鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "鹿谷鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "p",
+   "name_zh": "雲林縣",
+   "name_en": "Yunlin County",
+   "lat": 23.71,
+   "lon": 120.43,
+   "subsidy_zone": "D",
+   "rent_n": 332,
+   "rent_median": 6500,
+   "rent_per_ping": 675,
+   "sale_n": 858,
+   "sale_median": 9165000,
+   "sale_per_ping": 208222,
+   "districts": [
+    {
+     "name_zh": "斗六市",
+     "rent_n": 162,
+     "rent_median": 4200
+    },
+    {
+     "name_zh": "虎尾鎮",
+     "rent_n": 99,
+     "rent_median": 6000
+    },
+    {
+     "name_zh": "斗南鎮",
+     "rent_n": 31,
+     "rent_median": 10000
+    },
+    {
+     "name_zh": "北港鎮",
+     "rent_n": 16,
+     "rent_median": 8250
+    },
+    {
+     "name_zh": "西螺鎮",
+     "rent_n": 8,
+     "rent_median": null
+    },
+    {
+     "name_zh": "古坑鄉",
+     "rent_n": 5,
+     "rent_median": null
+    },
+    {
+     "name_zh": "元長鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "大埤鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "林內鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "土庫鎮",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "四湖鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "莿桐鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "麥寮鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "水林鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "台西鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "q",
+   "name_zh": "嘉義縣",
+   "name_en": "Chiayi County",
+   "lat": 23.45,
+   "lon": 120.29,
+   "subsidy_zone": "D",
+   "rent_n": 326,
+   "rent_median": 7500,
+   "rent_per_ping": 679,
+   "sale_n": 415,
+   "sale_median": 8500000,
+   "sale_per_ping": 226493,
+   "districts": [
+    {
+     "name_zh": "民雄鄉",
+     "rent_n": 106,
+     "rent_median": 4500
+    },
+    {
+     "name_zh": "太保市",
+     "rent_n": 86,
+     "rent_median": 8200
+    },
+    {
+     "name_zh": "大林鎮",
+     "rent_n": 41,
+     "rent_median": 7500
+    },
+    {
+     "name_zh": "朴子市",
+     "rent_n": 40,
+     "rent_median": 9250
+    },
+    {
+     "name_zh": "中埔鄉",
+     "rent_n": 19,
+     "rent_median": 13000
+    },
+    {
+     "name_zh": "水上鄉",
+     "rent_n": 14,
+     "rent_median": 11250
+    },
+    {
+     "name_zh": "番路鄉",
+     "rent_n": 9,
+     "rent_median": null
+    },
+    {
+     "name_zh": "新港鄉",
+     "rent_n": 5,
+     "rent_median": null
+    },
+    {
+     "name_zh": "梅山鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "竹崎鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "鹿草鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "東石鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "i",
+   "name_zh": "嘉義市",
+   "name_en": "Chiayi City",
+   "lat": 23.48,
+   "lon": 120.45,
+   "subsidy_zone": "D",
+   "rent_n": 498,
+   "rent_median": 11000,
+   "rent_per_ping": 572,
+   "sale_n": 395,
+   "sale_median": 7500000,
+   "sale_per_ping": 224000,
+   "districts": [
+    {
+     "name_zh": "嘉義市",
+     "rent_n": 498,
+     "rent_median": 11000
+    }
+   ]
+  },
+  {
+   "code": "t",
+   "name_zh": "屏東縣",
+   "name_en": "Pingtung County",
+   "lat": 22.55,
+   "lon": 120.62,
+   "subsidy_zone": "D",
+   "rent_n": 694,
+   "rent_median": 6000,
+   "rent_per_ping": 567,
+   "sale_n": 786,
+   "sale_median": 6200000,
+   "sale_per_ping": 185967,
+   "districts": [
+    {
+     "name_zh": "內埔鄉",
+     "rent_n": 406,
+     "rent_median": 5800
+    },
+    {
+     "name_zh": "屏東市",
+     "rent_n": 189,
+     "rent_median": 11000
+    },
+    {
+     "name_zh": "長治鄉",
+     "rent_n": 35,
+     "rent_median": 4750
+    },
+    {
+     "name_zh": "潮州鎮",
+     "rent_n": 32,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "東港鎮",
+     "rent_n": 13,
+     "rent_median": 14000
+    },
+    {
+     "name_zh": "萬丹鄉",
+     "rent_n": 5,
+     "rent_median": null
+    },
+    {
+     "name_zh": "枋寮鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "九如鄉",
+     "rent_n": 3,
+     "rent_median": null
+    },
+    {
+     "name_zh": "恆春鎮",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "竹田鄉",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "麟洛鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "枋山鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "新園鄉",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "車城鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "u",
+   "name_zh": "花蓮縣",
+   "name_en": "Hualien County",
+   "lat": 23.98,
+   "lon": 121.6,
+   "subsidy_zone": "D",
+   "rent_n": 412,
+   "rent_median": 8900,
+   "rent_per_ping": 664,
+   "sale_n": 487,
+   "sale_median": 6630000,
+   "sale_per_ping": 204695,
+   "districts": [
+    {
+     "name_zh": "花蓮市",
+     "rent_n": 292,
+     "rent_median": 9000
+    },
+    {
+     "name_zh": "吉安鄉",
+     "rent_n": 66,
+     "rent_median": 12000
+    },
+    {
+     "name_zh": "壽豐鄉",
+     "rent_n": 42,
+     "rent_median": 6000
+    },
+    {
+     "name_zh": "新城鄉",
+     "rent_n": 10,
+     "rent_median": 11000
+    },
+    {
+     "name_zh": "鳳林鎮",
+     "rent_n": 1,
+     "rent_median": null
+    },
+    {
+     "name_zh": "瑞穗鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "v",
+   "name_zh": "臺東縣",
+   "name_en": "Taitung County",
+   "lat": 22.76,
+   "lon": 121.14,
+   "subsidy_zone": "D",
+   "rent_n": 162,
+   "rent_median": 8000,
+   "rent_per_ping": 613,
+   "sale_n": 252,
+   "sale_median": 7000000,
+   "sale_per_ping": 216633,
+   "districts": [
+    {
+     "name_zh": "台東市",
+     "rent_n": 155,
+     "rent_median": 8000
+    },
+    {
+     "name_zh": "卑南鄉",
+     "rent_n": 6,
+     "rent_median": null
+    },
+    {
+     "name_zh": "池上鄉",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "x",
+   "name_zh": "澎湖縣",
+   "name_en": "Penghu County",
+   "lat": 23.57,
+   "lon": 119.58,
+   "subsidy_zone": "D",
+   "rent_n": 60,
+   "rent_median": 6900,
+   "rent_per_ping": 1125,
+   "sale_n": 63,
+   "sale_median": 6160000,
+   "sale_per_ping": 135977,
+   "districts": [
+    {
+     "name_zh": "馬公市",
+     "rent_n": 60,
+     "rent_median": 6900
+    }
+   ]
+  },
+  {
+   "code": "w",
+   "name_zh": "金門縣",
+   "name_en": "Kinmen County",
+   "lat": 24.43,
+   "lon": 118.32,
+   "subsidy_zone": "D",
+   "rent_n": 3,
+   "rent_median": 11000,
+   "rent_per_ping": 454,
+   "sale_n": 98,
+   "sale_median": 7375000,
+   "sale_per_ping": 226450,
+   "districts": [
+    {
+     "name_zh": "金城鎮",
+     "rent_n": 2,
+     "rent_median": null
+    },
+    {
+     "name_zh": "金沙鎮",
+     "rent_n": 1,
+     "rent_median": null
+    }
+   ]
+  },
+  {
+   "code": "z",
+   "name_zh": "連江縣",
+   "name_en": "Lienchiang County",
+   "lat": 26.16,
+   "lon": 119.95,
+   "subsidy_zone": "D",
+   "rent_n": 0,
+   "rent_median": null,
+   "rent_per_ping": null,
+   "sale_n": 3,
+   "sale_median": 3100000,
+   "sale_per_ping": 149766,
+   "districts": []
+  }
+ ]
+}

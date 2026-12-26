@@ -1,0 +1,8 @@
+[Unit]
+Description=Taiwan Rent Burden
+Requires=taiwan-rent-burden.socket
+
+[Service]
+ExecStart=%h/projects/taiwan-rent-burden/target/release/taiwan-rent-burden
+Environment=IDLE_TIMEOUT_SECS=600
+Restart=no

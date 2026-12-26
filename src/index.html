@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiwan Rent Burden</title><style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}main{max-width:1100px;margin:auto;padding:20px}
+.card{background:#1e293b;border-radius:12px;padding:16px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px;border-bottom:1px solid #334155;text-align:right}td:first-child,th:first-child{text-align:left}
+input,select,button{padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;margin:4px}
+button{background:#0369a1;cursor:pointer}a{color:#7dd3fc}.warn{color:#fbbf24}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}label{font-size:13px;color:#94a3b8}
+</style></head><body><main>
+<h1 id="t_title"></h1><p id="t_sub"></p>
+<button onclick="setLang('zh')">zh-TW</button><button onclick="setLang('en')">English</button>
+<a href="/api/export.csv"><button id="t_csv"></button></a>
+<div class="card"><h2 id="t_map"></h2><p id="t_mapnote"></p><svg id="map" viewBox="0 0 520 560" width="100%" height="520" role="img"></svg></div>
+<div class="card"><h2 id="t_table"></h2><div style="overflow:auto"><table id="tbl"></table></div><p class="warn" id="t_note"></p></div>
+<div class="grid">
+<div class="card"><h2 id="t_burden"></h2>
+<label id="l_rent"></label><input id="rent" type="number" value="15000"><br>
+<label id="l_income"></label><input id="income" type="number" value="50000"><br>
+<button onclick="calcBurden()" id="b_calc1"></button><pre id="out1"></pre></div>
+<div class="card"><h2 id="t_subsidy"></h2>
+<label id="l_zone"></label><select id="zone"><option>A</option><option selected>B</option><option>C</option><option>D</option></select>
+<label id="l_level"></label><select id="level"><option>1</option><option>2</option><option selected>3</option></select><br>
+<label id="l_kind"></label><select id="kind"></select>
+<label id="l_children"></label><input id="children" type="number" value="0" min="0" style="width:60px"><br>
+<button onclick="calcSubsidy()" id="b_calc2"></button><pre id="out2"></pre></div>
+<div class="card"><h2 id="t_afford"></h2>
+<label id="l_price"></label><input id="price" type="number" value="10000000"><br>
+<label id="l_annual"></label><input id="annual" type="number" value="1032200"><br>
+<label id="l_loan"></label><input id="loan" type="number" value="70">
+<label id="l_rate"></label><input id="rate" type="number" step="0.001" value="2.309">
+<label id="l_years"></label><input id="years" type="number" value="20"><br>
+<button onclick="calcAfford()" id="b_calc3"></button><pre id="out3"></pre></div>
+<div class="card"><h2 id="t_compare"></h2>
+<select id="ca"></select><select id="cb"></select><button onclick="compare()" id="b_cmp"></button><pre id="out4"></pre></div>
+</div>
+<div class="card"><h2 id="t_social"></h2><p class="warn" id="t_socialnote"></p>
+<ul><li><a href="https://www.socialhousing.tw/" target="_blank" rel="noopener">socialhousing.tw</a></li>
+<li><a href="https://pip.moi.gov.tw/" target="_blank" rel="noopener">pip.moi.gov.tw</a></li>
+<li><a href="https://nsp.tcd.gov.tw/ngis/" target="_blank" rel="noopener">nsp.tcd.gov.tw/ngis</a></li>
+<li><a href="https://plvr.land.moi.gov.tw/" target="_blank" rel="noopener">plvr.land.moi.gov.tw</a></li></ul></div>
+<p id="t_foot"></p></main>
+<script>
+const L={zh:{title:"台灣租屋負擔與社會住宅 GIS",sub:"實價登錄季批次聚合中位數（免金鑰）＋租金補貼試算＋房價/租金所得比。非官方工具，Creator: HHHuang。",
+csv:"下載 CSV",map:"縣市租金 GIS（中心點氣泡圖）",mapnote:"氣泡大小＝租賃中位月租；中心點為縣市概略位置，非行政界線。無資料縣市不顯示氣泡，判讀為無法判讀，絕不標示安全。",
+table:"縣市比較表",note:"中位數為聚合統計，樣本數小者波動大；地址與個資欄位已於匯入時丟棄。無法判讀 ≠ 安全。",
+burden:"租屋負擔試算",rent:"月租 (NT$)",income:"每月所得 (NT$)",calc:"試算",
+subsidy:"租金補貼試算（300億元專案級距）",zone:"級距區 A/B/C/D",level:"家庭級別",kind:"加碼身分",children:"未成年子女數",
+afford:"房價所得比 / 房貸負擔",price:"房價 (NT$)",annual:"家戶年可支配所得 (NT$)",loan:"貸款成數 %",rate:"年利率 %",years:"年期",
+compare:"兩縣市比較",social:"社會住宅（官方入口）",
+socialnote:"2026-12-26 實測：未驗證到免金鑰結構化社宅資料源（pip.moi.gov.tw 探測回 403），故只提供官方入口，不顯示、不假造戶數；狀態為無法判讀。",
+foot:"資料：內政部實價登錄季批次（data.gov.tw 資料集 18703）；補貼級距：行政院公報 2026-01-09／2026-10-13。資格與核定以主管機關為準。",
+cols:["縣市","租賃筆數","中位月租","每坪租金","買賣筆數","中位總價","每坪售價"],
+kinds:[["none","無"],["single_youth","單身青年 1.2"],["newlywed_pre2026","新婚(2025前) 1.3"],["newlywed_2026","新婚(2026起) 1.5"],["children_pre2026","育兒(2025前)"],["children_2026","育兒(2026起新生兒)"],["economic","經濟弱勢 1.4"],["social","社會弱勢 1.2"]],
+nodata:"無法判讀"},
+en:{title:"Taiwan Rent Burden and Social Housing GIS",sub:"Aggregated medians from the keyless real-price registry quarterly batch, rent-subsidy estimate, and price/rent-to-income ratios. Unofficial tool, Creator: HHHuang.",
+csv:"Download CSV",map:"County rent GIS (centroid bubble map)",mapnote:"Bubble size = median monthly rent; points are approximate county centroids, not boundaries. Counties without data get no bubble and are cannot-judge, never marked safe.",
+table:"County comparison table",note:"Medians are aggregates; small samples are volatile. Address and personal columns were dropped at ingest. Cannot-judge is never safe.",
+burden:"Rent burden calculator",rent:"Monthly rent (NT$)",income:"Monthly income (NT$)",calc:"Calculate",
+subsidy:"Rent subsidy estimate (NT$30bn program tiers)",zone:"Zone A/B/C/D",level:"Household level",kind:"Bonus category",children:"Minor children",
+afford:"Price-to-income / mortgage burden",price:"Home price (NT$)",annual:"Annual household disposable income (NT$)",loan:"Loan ratio %",rate:"Annual rate %",years:"Years",
+compare:"Compare two counties",social:"Social housing (official portals)",
+socialnote:"Probed 2026-12-26: no keyless structured social-housing feed verified (pip.moi.gov.tw returned 403), so only official portals are linked. No unit counts are shown or invented; status is cannot-judge.",
+foot:"Data: MOI real-price registry quarterly batch (data.gov.tw dataset 18703); subsidy tiers: Executive Yuan Gazette 2026-01-09 / 2026-10-13. Eligibility and approval rest with the authority.",
+cols:["County","Rent n","Median rent","Rent/ping","Sale n","Median price","Price/ping"],
+kinds:[["none","None"],["single_youth","Single youth 1.2"],["newlywed_pre2026","Newlywed pre-2026 1.3"],["newlywed_2026","Newlywed 2026+ 1.5"],["children_pre2026","Children pre-2026"],["children_2026","Children born 2026+"],["economic","Economic hardship 1.4"],["social","Social hardship 1.2"]],
+nodata:"cannot-judge"}};
+let lang="zh",DATA=null;
+const fmt=v=>v==null?L[lang].nodata:Number(v).toLocaleString("en-US");
+function setLang(x){lang=x;document.documentElement.lang=x=="zh"?"zh-Hant":"en";render();}
+function render(){const t=L[lang];
+ t_title.textContent=t.title;t_sub.textContent=t.sub;t_csv.textContent=t.csv;t_map.textContent=t.map;t_mapnote.textContent=t.mapnote;
+ t_table.textContent=t.table;t_note.textContent=t.note;t_burden.textContent=t.burden;l_rent.textContent=t.rent;l_income.textContent=t.income;
+ t_subsidy.textContent=t.subsidy;l_zone.textContent=t.zone;l_level.textContent=t.level;l_kind.textContent=t.kind;l_children.textContent=t.children;
+ t_afford.textContent=t.afford;l_price.textContent=t.price;l_annual.textContent=t.annual;l_loan.textContent=t.loan;l_rate.textContent=t.rate;l_years.textContent=t.years;
+ t_compare.textContent=t.compare;t_social.textContent=t.social;t_socialnote.textContent=t.socialnote;t_foot.textContent=t.foot;
+ b_calc1.textContent=b_calc2.textContent=b_calc3.textContent=b_cmp.textContent=t.calc;
+ kind.innerHTML=t.kinds.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("");
+ if(!DATA)return;const cs=DATA.counties;
+ tbl.innerHTML="<tr>"+t.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+cs.map(c=>`<tr><td>${lang=="zh"?c.name_zh:c.name_en}</td><td>${c.rent_n}</td><td>${fmt(c.rent_median)}</td><td>${fmt(c.rent_per_ping)}</td><td>${c.sale_n}</td><td>${fmt(c.sale_median)}</td><td>${fmt(c.sale_per_ping)}</td></tr>`).join("");
+ const opts=cs.map(c=>`<option value="${c.code}">${lang=="zh"?c.name_zh:c.name_en}</option>`).join("");ca.innerHTML=opts;cb.innerHTML=opts;cb.value="h";
+ map.innerHTML=cs.filter(c=>c.rent_median).map(c=>{const x=(c.lon-119.3)*95,y=(25.35-c.lat)*150+20,r=6+Math.sqrt(c.rent_median)/8;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#38bdf8" fill-opacity="0.55" stroke="#e0f2fe"><title>${lang=="zh"?c.name_zh:c.name_en}: ${fmt(c.rent_median)}</title></circle><text x="${x+r+2}" y="${y+4}" fill="#e2e8f0" font-size="11">${lang=="zh"?c.name_zh:c.name_en}</text>`}).join("");
+}
+async function j(u){const r=await fetch(u);return r.json();}
+async function calcBurden(){out1.textContent=JSON.stringify(await j(`/api/calc/rent-burden?rent=${rent.value}&income=${income.value}`),null,1);}
+async function calcSubsidy(){out2.textContent=JSON.stringify(await j(`/api/calc/subsidy?zone=${zone.value}&level=${level.value}&rent=${rent.value}&kind=${kind.value}&children=${children.value}`),null,1);}
+async function calcAfford(){out3.textContent=JSON.stringify(await j(`/api/calc/affordability?price=${price.value}&annual_income=${annual.value}&loan_ratio_pct=${loan.value}&rate_pct=${rate.value}&years=${years.value}`),null,1);}
+async function compare(){out4.textContent=JSON.stringify(await j(`/api/compare?a=${ca.value}&b=${cb.value}`),null,1);}
+j("/api/counties").then(d=>{DATA=d;if(new URLSearchParams(location.search).get("lang")=="en")lang="en";render();});
+</script></body></html>
