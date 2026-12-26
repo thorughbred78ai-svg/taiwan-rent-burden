@@ -1,3 +1,19 @@
+# Taiwan Rent Burden — See what rent really costs, county by county
+
+> **Pain point:** Renters cannot tell if a price is fair or what subsidy they qualify for. This maps median rents from keyless MOI real-price data, tracks social-housing progress and estimates rent subsidies.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-rent-burden && cd taiwan-rent-burden && cargo run --release → http://127.0.0.1:8932`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 台灣租屋負擔與社會住宅 GIS / Taiwan Rent Burden
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
