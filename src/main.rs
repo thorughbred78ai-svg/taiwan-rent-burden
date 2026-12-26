@@ -7,6 +7,7 @@ use std::{collections::HashMap, net::SocketAddr, sync::{atomic::{AtomicU64, Orde
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 static DATA: &str = include_str!("../data/counties.json");
+static SOCIAL: &str = include_str!("../data/social_housing.json");
 static LAST: AtomicU64 = AtomicU64::new(0);
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
 fn touch() { LAST.store(now(), Ordering::Relaxed); }
@@ -57,7 +58,9 @@ async fn api_counties() -> Json<Value> { touch(); Json(data()) }
 async fn api_sources() -> Json<Value> { touch(); Json(json!({"sources":[
  {"name":"MOI real-price registry quarterly batch (plvr.land.moi.gov.tw / data.gov.tw dataset 18703)","key_required":false,"status":"verified_live_2026-12-26","note":"Aggregated medians only; address and personal columns dropped at ingest."},
  {"name":"Rent subsidy tiers (Executive Yuan Gazette 2026-01-09, 2026-10-13)","key_required":false,"status":"verified_official_table","note":"District-level exceptions exist; zone can be overridden. Final approval is by the authority."},
- {"name":"Social housing (socialhousing.tw / pip.moi.gov.tw / NGIS layer)","key_required":false,"status":"cannot_judge","note":"No keyless structured feed verified (pip.moi.gov.tw returned 403 on probe 2026-12-26). Links only; no unit counts are shown or invented."},
+ {"name":"Taipei social-housing progress (UDD BigData API hms.udd.gov.taipei/api/BigData/project)","key_required":false,"status":"verified_live_2026-12-26","note":"86 Taipei-managed projects with district/address/coords/planned households/persons/floors/progress; snapshot in data/social_housing.json, refresh via scripts/refresh_social.py."},
+ {"name":"MOI social-housing progress (pip.moi.gov.tw/Publicize/Info/B5010?mode=7)","key_required":false,"status":"cannot_judge","note":"Programmatic access WAF-rejected on probe 2026-12-26 (Request Rejected). Official portal link only; no counts invented."},
+ {"name":"Taichung social-housing sites (opendata.taichung.gov.tw dataset, Swagger api-docs)","key_required":true,"status":"cannot_judge","note":"Open-data API returned NO_AUTH on probe 2026-12-26 and the dataset has land parcels/areas without coordinates (metadata updated 2024-12-18). Official portal link only."},
  {"name":"DGBAS household income","key_required":false,"status":"user_input","note":"No keyless county income API verified; ratios use income you enter. Nothing is pre-filled as official."}
 ]})) }
 async fn api_county(Query(q): Query<HashMap<String,String>>) -> impl IntoResponse {
@@ -93,6 +96,33 @@ async fn api_afford(Query(q): Query<HashMap<String,String>>) -> Json<Value> {
     let verdict = if ratio.is_none() { "cannot_judge" } else { "estimate_only" };
     Json(json!({"price_to_income_ratio":ratio,"loan_twd":if loan>0.0{Some(loan)}else{None},"monthly_payment_twd":pay.map(|p|p.round()),"mortgage_burden_pct":burden,"verdict":verdict}))
 }
+
+fn social_doc() -> Value { serde_json::from_str(SOCIAL).unwrap_or(json!({"projects":[]})) }
+/// Filter social-housing projects; empty filter = match all. Keyword matches name/address/district.
+pub fn filter_social(projects: &[Value], q: &str, county: &str, district: &str, progress: &str) -> Vec<Value> {
+    projects.iter().filter(|x| {
+        (county.is_empty() || x["county_zh"].as_str() == Some(county) || x["county_en"].as_str() == Some(county))
+        && (district.is_empty() || x["district_zh"].as_str() == Some(district) || x["district_en"].as_str() == Some(district))
+        && (progress.is_empty() || x["progress_zh"].as_str() == Some(progress) || x["progress_en"].as_str() == Some(progress))
+        && (q.is_empty() || ["name_zh","address_zh","district_zh","county_zh"].iter()
+            .any(|k| x[*k].as_str().unwrap_or("").contains(q)))
+    }).cloned().collect()
+}
+async fn api_social(Query(q): Query<HashMap<String,String>>) -> Json<Value> {
+    touch(); let doc = social_doc();
+    let all = doc["projects"].as_array().cloned().unwrap_or_default();
+    let g = |k: &str| q.get(k).cloned().unwrap_or_default();
+    let hits = filter_social(&all, &g("q"), &g("county"), &g("district"), &g("progress"));
+    Json(json!({"fetched":doc["fetched"],"source":doc["source"],"note":doc["note"],
+        "total":all.len(),"count":hits.len(),"projects":hits}))
+}
+async fn api_social_stats() -> Json<Value> {
+    touch(); let doc = social_doc();
+    Json(json!({"fetched":doc["fetched"],"source":doc["source"],"stats":doc["stats"],
+        "no_coords_map_excluded":doc["no_coords_map_excluded"],
+        "coverage":"Taipei-managed projects only; other counties cannot_judge, official portals only."}))
+}
+
 async fn api_csv() -> impl IntoResponse {
     touch(); let mut s = String::from("code,county_zh,county_en,rent_n,rent_median_twd,rent_per_ping_median_twd,sale_n,sale_median_twd,sale_per_ping_median_twd,season\n");
     let season = data()["season"].as_str().unwrap_or("").to_string();
@@ -115,7 +145,8 @@ async fn main() {
         .route("/api/counties", get(api_counties)).route("/api/county", get(api_county))
         .route("/api/compare", get(api_compare)).route("/api/sources", get(api_sources))
         .route("/api/calc/rent-burden", get(api_burden)).route("/api/calc/subsidy", get(api_subsidy))
-        .route("/api/calc/affordability", get(api_afford)).route("/api/export.csv", get(api_csv));
+        .route("/api/calc/affordability", get(api_afford)).route("/api/export.csv", get(api_csv))
+        .route("/api/social-housing", get(api_social)).route("/api/social-housing/stats", get(api_social_stats));
     // systemd socket activation: fd 3 when LISTEN_FDS>=1
     if std::env::var("LISTEN_FDS").ok().and_then(|v|v.parse::<i32>().ok()).unwrap_or(0) >= 1 {
         #[cfg(unix)] {
@@ -155,6 +186,18 @@ mod tests {
         let p = monthly_payment(7_000_000.0, 2.309, 20.0).unwrap();
         assert!((p - 36445.0).abs() < 5.0, "{}", p);
         assert_eq!(monthly_payment(0.0, 2.0, 20.0), None);
+    }
+    #[test] fn social_housing_snapshot_and_filter() {
+        let doc = social_doc(); let all = doc["projects"].as_array().unwrap();
+        assert_eq!(all.len(), 86);
+        assert_eq!(doc["stats"]["households_total"].as_u64().unwrap(), 24840);
+        assert_eq!(filter_social(all, "", "", "文山區", "").len(), 18);
+        assert_eq!(filter_social(all, "", "新北市", "", "").len(), 2);
+        assert_eq!(filter_social(all, "", "", "", "completed").len(), 58);
+        assert!(filter_social(all, "興隆", "", "", "").len() >= 1);
+        assert_eq!(filter_social(all, "不存在的關鍵字xyz", "", "", "").len(), 0);
+        // no-coord projects stay in list, never given invented coordinates
+        assert!(all.iter().any(|x| x["lat"].is_null()));
     }
     #[test] fn data_has_22_counties_and_nulls_not_zero() {
         let cs = counties(); assert_eq!(cs.len(), 22);

@@ -5,7 +5,7 @@ body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
 td,th{padding:6px;border-bottom:1px solid #334155;text-align:right}td:first-child,th:first-child{text-align:left}
 input,select,button{padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;margin:4px}
 button{background:#0369a1;cursor:pointer}a{color:#7dd3fc}.warn{color:#fbbf24}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}label{font-size:13px;color:#94a3b8}#map{height:520px;border-radius:8px;z-index:0}.leaflet-popup-content{color:#111}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}label{font-size:13px;color:#94a3b8}#map,#smap{height:520px;border-radius:8px;z-index:0}.leaflet-popup-content{color:#111}
 </style></head><body><main>
 <h1 id="t_title"></h1><p id="t_sub"></p>
 <button onclick="setLang('zh')">zh-TW</button><button onclick="setLang('en')">English</button>
@@ -33,11 +33,15 @@ button{background:#0369a1;cursor:pointer}a{color:#7dd3fc}.warn{color:#fbbf24}.gr
 <div class="card"><h2 id="t_compare"></h2>
 <select id="ca"></select><select id="cb"></select><button onclick="compare()" id="b_cmp"></button><pre id="out4"></pre></div>
 </div>
-<div class="card"><h2 id="t_social"></h2><p class="warn" id="t_socialnote"></p>
-<ul><li><a href="https://www.socialhousing.tw/" target="_blank" rel="noopener">socialhousing.tw</a></li>
-<li><a href="https://pip.moi.gov.tw/" target="_blank" rel="noopener">pip.moi.gov.tw</a></li>
-<li><a href="https://nsp.tcd.gov.tw/ngis/" target="_blank" rel="noopener">nsp.tcd.gov.tw/ngis</a></li>
-<li><a href="https://plvr.land.moi.gov.tw/" target="_blank" rel="noopener">plvr.land.moi.gov.tw</a></li></ul></div>
+<div class="card"><h2 id="t_social"></h2><p id="t_socialstats"></p><p class="warn" id="t_socialnote"></p>
+<input id="sq" type="search"><select id="scounty"></select><select id="sdistrict"></select><select id="sprogress"></select>
+<span id="scount"></span>
+<div id="smap" role="application" aria-label="social housing map" style="margin:10px 0"></div>
+<div style="overflow:auto;max-height:420px"><table id="stbl"></table></div>
+<ul><li><a href="https://pip.moi.gov.tw/Publicize/Info/B5010?mode=7" target="_blank" rel="noopener">pip.moi.gov.tw B5010</a></li>
+<li><a href="https://opendata.taichung.gov.tw/search/99796acf-de97-4115-9d52-20a5555a6d71" target="_blank" rel="noopener">opendata.taichung.gov.tw</a></li>
+<li><a href="https://www.socialhousing.tw/" target="_blank" rel="noopener">socialhousing.tw</a></li>
+<li><a href="https://nsp.tcd.gov.tw/ngis/" target="_blank" rel="noopener">nsp.tcd.gov.tw/ngis</a></li></ul></div>
 <p id="t_foot"></p></main>
 <script>
 const Leaf=window.L;const L={zh:{title:"台灣租屋負擔與社會住宅 GIS",sub:"實價登錄季批次聚合中位數（免金鑰）＋租金補貼試算＋房價/租金所得比。非官方工具，Creator: HHHuang。",
@@ -46,8 +50,8 @@ table:"縣市比較表",note:"中位數為聚合統計，樣本數小者波動�
 burden:"租屋負擔試算",rent:"月租 (NT$)",income:"每月所得 (NT$)",calc:"試算",
 subsidy:"租金補貼試算（300億元專案級距）",zone:"級距區 A/B/C/D",level:"家庭級別",kind:"加碼身分",children:"未成年子女數",
 afford:"房價所得比 / 房貸負擔",price:"房價 (NT$)",annual:"家戶年可支配所得 (NT$)",loan:"貸款成數 %",rate:"年利率 %",years:"年期",
-compare:"兩縣市比較",social:"社會住宅（官方入口）",
-socialnote:"2026-12-26 實測：未驗證到免金鑰結構化社宅資料源（pip.moi.gov.tw 探測回 403），故只提供官方入口，不顯示、不假造戶數；狀態為無法判讀。",
+compare:"兩縣市比較",social:"社會住宅推動進度 GIS（臺北市都發局）",sq:"關鍵字搜尋案名/地址/區別",allcounty:"全部縣市",alldistrict:"全部區別",allprogress:"全部進度",scols:["案名","縣市","區別","規劃戶數","居住人口","樓層","進度"],shouseholds:"規劃戶數",spersons:"居住人口",sfloors:"樓層",sprogress:"進度",saddr:"地址",
+socialnote:"臺北都發局免金鑰 API 實測串接（86 案，含新北 2 案；6 案無座標只進清單不繪圖）。內政部 pip.moi.gov.tw 程式存取被 WAF 拒絕、臺中開放資料 API 需授權且無座標（2026-12-26 實測），故其他縣市只提供官方入口，無法判讀、不假造戶數。",
 foot:"資料：內政部實價登錄季批次（data.gov.tw 資料集 18703）；補貼級距：行政院公報 2026-01-09／2026-10-13。資格與核定以主管機關為準。",
 cols:["縣市","租賃筆數","中位月租","每坪租金","買賣筆數","中位總價","每坪售價"],
 kinds:[["none","無"],["single_youth","單身青年 1.2"],["newlywed_pre2026","新婚(2025前) 1.3"],["newlywed_2026","新婚(2026起) 1.5"],["children_pre2026","育兒(2025前)"],["children_2026","育兒(2026起新生兒)"],["economic","經濟弱勢 1.4"],["social","社會弱勢 1.2"]],
@@ -58,13 +62,13 @@ table:"County comparison table",note:"Medians are aggregates; small samples are 
 burden:"Rent burden calculator",rent:"Monthly rent (NT$)",income:"Monthly income (NT$)",calc:"Calculate",
 subsidy:"Rent subsidy estimate (NT$30bn program tiers)",zone:"Zone A/B/C/D",level:"Household level",kind:"Bonus category",children:"Minor children",
 afford:"Price-to-income / mortgage burden",price:"Home price (NT$)",annual:"Annual household disposable income (NT$)",loan:"Loan ratio %",rate:"Annual rate %",years:"Years",
-compare:"Compare two counties",social:"Social housing (official portals)",
-socialnote:"Probed 2026-12-26: no keyless structured social-housing feed verified (pip.moi.gov.tw returned 403), so only official portals are linked. No unit counts are shown or invented; status is cannot-judge.",
+compare:"Compare two counties",social:"Social housing progress GIS (Taipei UDD)",sq:"Search name/address/district",allcounty:"All counties",alldistrict:"All districts",allprogress:"All progress",scols:["Project","County","District","Planned households","Persons","Floors","Progress"],shouseholds:"Planned households",spersons:"Persons",sfloors:"Floors",sprogress:"Progress",saddr:"Address",
+socialnote:"Taipei UDD keyless API connected live (86 projects incl. 2 in New Taipei; 6 without coordinates are list-only). MOI pip.moi.gov.tw rejects programmatic access (WAF) and Taichung open-data API requires auth with no coordinates (probed 2026-12-26), so other counties are official-portal links only: cannot-judge, no invented counts.",
 foot:"Data: MOI real-price registry quarterly batch (data.gov.tw dataset 18703); subsidy tiers: Executive Yuan Gazette 2026-01-09 / 2026-10-13. Eligibility and approval rest with the authority.",
 cols:["County","Rent n","Median rent","Rent/ping","Sale n","Median price","Price/ping"],
 kinds:[["none","None"],["single_youth","Single youth 1.2"],["newlywed_pre2026","Newlywed pre-2026 1.3"],["newlywed_2026","Newlywed 2026+ 1.5"],["children_pre2026","Children pre-2026"],["children_2026","Children born 2026+"],["economic","Economic hardship 1.4"],["social","Social hardship 1.2"]],
 nodata:"cannot-judge"}};
-let lang="zh",DATA=null,MAP=null,LAYER=null,MARKERS={};
+let lang="zh",DATA=null,MAP=null,LAYER=null,MARKERS={},SOCIAL=null,SMAP=null,SLAYER=null;
 const fmt=v=>v==null?L[lang].nodata:Number(v).toLocaleString("en-US");
 function setLang(x){lang=x;document.documentElement.lang=x=="zh"?"zh-Hant":"en";render();}
 function render(){const t=L[lang];
@@ -78,7 +82,7 @@ function render(){const t=L[lang];
  if(!DATA)return;const cs=DATA.counties;
  tbl.innerHTML="<tr>"+t.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+cs.map(c=>`<tr data-code="${c.code}" style="cursor:pointer" onclick="locateCounty('${c.code}')"><td>${lang=="zh"?c.name_zh:c.name_en}</td><td>${c.rent_n}</td><td>${fmt(c.rent_median)}</td><td>${fmt(c.rent_per_ping)}</td><td>${c.sale_n}</td><td>${fmt(c.sale_median)}</td><td>${fmt(c.sale_per_ping)}</td></tr>`).join("");
  const opts=cs.map(c=>`<option value="${c.code}">${lang=="zh"?c.name_zh:c.name_en}</option>`).join("");ca.innerHTML=opts;cb.innerHTML=opts;cb.value="h";
- drawMap(cs);
+ drawMap(cs);renderSocial();
 }
 
 function drawMap(cs){
@@ -101,10 +105,45 @@ function drawMap(cs){
  setTimeout(()=>MAP.invalidateSize(),50);
 }
 function locateCounty(code){const m=MARKERS[code];if(m&&MAP){MAP.flyTo(m.getLatLng(),11);m.openPopup();document.getElementById("map").scrollIntoView({behavior:"smooth"});}}
+
+const PROG={completed:["已完工","#22c55e"],under_construction_or_pending:["施工中及待開工","#f59e0b"],planning:["規劃中","#38bdf8"],urban_renewal_shareback:["都更聯開分回","#a78bfa"]};
+function progLabel(x){return lang=="zh"?x.progress_zh:x.progress_en.replaceAll("_"," ");}
+function renderSocial(){const t=L[lang];if(!SOCIAL)return;
+ const all=SOCIAL.projects;const st={households_total:all.reduce((a,x)=>a+(x.households||0),0),by_progress:{}};all.forEach(x=>st.by_progress[x.progress_zh]=(st.by_progress[x.progress_zh]||0)+1);
+ t_socialstats.textContent=(lang=="zh"?`共 ${all.length} 案、規劃 ${fmt(st.households_total)} 戶（已完工 ${st.by_progress?.["已完工"]||0}、施工中及待開工 ${st.by_progress?.["施工中及待開工"]||0}、規劃中 ${st.by_progress?.["規劃中"]||0}），資料日期 ${SOCIAL.fetched}`
+  :`${all.length} projects, ${fmt(st.households_total)} planned households (completed ${st.by_progress?.["已完工"]||0}, under construction/pending ${st.by_progress?.["施工中及待開工"]||0}, planning ${st.by_progress?.["規劃中"]||0}), fetched ${SOCIAL.fetched}`);
+ sq.placeholder=t.sq;
+ const keep=(el,vals,allLabel)=>{const v=el.value;el.innerHTML=`<option value="">${allLabel}</option>`+vals.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");el.value=v;};
+ keep(scounty,[...new Map(all.map(x=>[x.county_zh,lang=="zh"?x.county_zh:x.county_en])).entries()],t.allcounty);
+ keep(sdistrict,[...new Map(all.map(x=>[x.district_zh,lang=="zh"?x.district_zh:x.district_en])).entries()].sort(),t.alldistrict);
+ keep(sprogress,Object.keys(PROG).map(k=>[k,lang=="zh"?PROG[k][0]:k.replaceAll("_"," ")]),t.allprogress);
+ const q=sq.value.trim();
+ const hits=all.filter(x=>(!scounty.value||x.county_zh==scounty.value)&&(!sdistrict.value||x.district_zh==sdistrict.value)
+  &&(!sprogress.value||x.progress_en==sprogress.value)
+  &&(!q||[x.name_zh,x.address_zh,x.district_zh,x.county_zh].join(" ").includes(q)));
+ scount.textContent=`${hits.length} / ${all.length}`;
+ stbl.innerHTML="<tr>"+t.scols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+hits.map((x,i)=>
+  `<tr data-i="${i}" style="cursor:pointer"><td>${x.name_zh}</td><td>${lang=="zh"?x.county_zh:x.county_en}</td><td>${lang=="zh"?x.district_zh:x.district_en}</td><td>${fmt(x.households)}</td><td>${fmt(x.persons)}</td><td>${lang=="zh"?x.floors_zh:""}</td><td>${progLabel(x)}</td></tr>`).join("");
+ stbl.querySelectorAll("tr[data-i]").forEach(tr=>tr.onclick=()=>{const x=hits[+tr.dataset.i];
+  if(x.lat&&SMAP){SMAP.flyTo([x.lat,x.lon],15);document.getElementById("smap").scrollIntoView({behavior:"smooth"});}});
+ if(typeof Leaf==="undefined"){document.getElementById("smap").textContent=t.nodata;return;}
+ if(!SMAP){SMAP=Leaf.map("smap",{scrollWheelZoom:true}).setView([25.05,121.55],11);
+  Leaf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(SMAP);
+  Leaf.control.scale().addTo(SMAP);}
+ if(SLAYER)SLAYER.remove();SLAYER=Leaf.layerGroup().addTo(SMAP);
+ hits.filter(x=>x.lat&&x.lon).forEach(x=>{
+  const m=Leaf.circleMarker([x.lat,x.lon],{radius:8,color:"#e0f2fe",weight:1,fillColor:(PROG[x.progress_en]||[])[1]||"#64748b",fillOpacity:.8});
+  m.bindPopup(`<b>${x.name_zh}</b><br>${t.sprogress}: ${progLabel(x)}<br>${t.shouseholds}: ${fmt(x.households)}<br>${t.spersons}: ${fmt(x.persons)}<br>${lang=="zh"?x.floors_zh:""}<br>${t.saddr}: ${lang=="zh"?x.address_zh:""}`);
+  m.bindTooltip(x.name_zh);m.addTo(SLAYER);});
+ setTimeout(()=>SMAP.invalidateSize(),50);
+}
+["sq","scounty","sdistrict","sprogress"].forEach(id=>document.addEventListener("input",e=>{if(e.target.id==id)renderSocial();}));
+
 async function j(u){const r=await fetch(u);return r.json();}
 async function calcBurden(){out1.textContent=JSON.stringify(await j(`/api/calc/rent-burden?rent=${rent.value}&income=${income.value}`),null,1);}
 async function calcSubsidy(){out2.textContent=JSON.stringify(await j(`/api/calc/subsidy?zone=${zone.value}&level=${level.value}&rent=${rent.value}&kind=${kind.value}&children=${children.value}`),null,1);}
 async function calcAfford(){out3.textContent=JSON.stringify(await j(`/api/calc/affordability?price=${price.value}&annual_income=${annual.value}&loan_ratio_pct=${loan.value}&rate_pct=${rate.value}&years=${years.value}`),null,1);}
 async function compare(){out4.textContent=JSON.stringify(await j(`/api/compare?a=${ca.value}&b=${cb.value}`),null,1);}
+j("/api/social-housing").then(d=>{SOCIAL=d;renderSocial();});
 j("/api/counties").then(d=>{DATA=d;if(new URLSearchParams(location.search).get("lang")=="en")lang="en";render();});
 </script></body></html>
