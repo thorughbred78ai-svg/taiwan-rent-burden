@@ -1,6 +1,6 @@
-use axum::{extract::{Path, Query}, http::{header, StatusCode}, response::{Html, IntoResponse, Response}, routing::get, Json, Router};
+use axum::{extract::{Path, Query, State}, http::{header, StatusCode}, response::{Html, IntoResponse, Response}, routing::{get, post}, Json, Router};
 use serde_json::{json, Value};
-use std::{collections::HashMap, sync::{atomic::{AtomicU64, Ordering}, Arc}, time::{Duration, SystemTime, UNIX_EPOCH}};
+use std::{collections::HashMap, path::PathBuf, sync::{atomic::{AtomicU64, Ordering}, Arc, Mutex}, time::{Duration, SystemTime, UNIX_EPOCH}};
 
 #[cfg(feature = "mimalloc")]
 #[global_allocator]
@@ -8,6 +8,12 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 static DATA: &str = include_str!("../data/counties.json");
 static SOCIAL: &str = include_str!("../data/social_housing.json");
+static MANIFEST: &str = include_str!("manifest.webmanifest");
+static SW_JS: &str = include_str!("sw.js");
+static OFFLINE: &str = include_str!("offline.html");
+static ICON_192: &[u8] = include_bytes!("icons/icon-192.png");
+static ICON_512: &[u8] = include_bytes!("icons/icon-512.png");
+static ICON_MASKABLE_512: &[u8] = include_bytes!("icons/icon-maskable-512.png");
 static LAST: AtomicU64 = AtomicU64::new(0);
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
 fn touch() { LAST.store(now(), Ordering::Relaxed); }
@@ -53,7 +59,164 @@ pub fn subsidy(zone:&str, level:u32, rent:f64, kind:&str, children:u32) -> Optio
 }
 
 async fn index() -> Html<&'static str> { touch(); Html(INDEX) }
-async fn health() -> Json<Value> { touch(); Json(json!({"status":"ok","service":"taiwan-rent-burden","version":env!("CARGO_PKG_VERSION"),"port":8932})) }
+async fn health() -> Json<Value> { touch(); Json(json!({"status":"ok","service":"taiwan-rent-burden","version":env!("CARGO_PKG_VERSION"),"port":8932,"pwa":true,"push_enabled":vapid_public_key().is_some(),"push_sending":"not_implemented"})) }
+
+// ---- PWA (v1.4.0): manifest, service worker, offline page, Web Push framework ----
+// Push is a framework only: subscriptions are stored, never sent to.
+// Without a valid VAPID_PUBLIC_KEY the feature is cannot_judge / not enabled;
+// no push success is ever claimed (sending = "not_implemented").
+fn is_base64url(s: &str) -> bool {
+    !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '=')
+}
+/// VAPID public key: base64url uncompressed P-256 point (65 bytes => 87 chars).
+pub fn valid_vapid_key(s: &str) -> bool {
+    (80..=120).contains(&s.len()) && is_base64url(s)
+}
+pub fn vapid_public_key() -> Option<String> {
+    std::env::var("VAPID_PUBLIC_KEY").ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| valid_vapid_key(v))
+}
+/// Validate + normalize a PushSubscription JSON. Endpoint must be https
+/// (http allowed only for loopback testing); keys must be base64url.
+pub fn validate_subscription(v: &Value) -> Result<Value, &'static str> {
+    let endpoint = v["endpoint"].as_str().ok_or("missing_endpoint")?;
+    if endpoint.len() > 2048 || endpoint.chars().any(|c| c.is_whitespace()) {
+        return Err("invalid_endpoint");
+    }
+    let ok_scheme = endpoint.starts_with("https://")
+        || endpoint.starts_with("http://127.0.0.1")
+        || endpoint.starts_with("http://localhost");
+    if !ok_scheme { return Err("endpoint_must_be_https"); }
+    let p256dh = v["keys"]["p256dh"].as_str().ok_or("missing_p256dh")?;
+    let auth = v["keys"]["auth"].as_str().ok_or("missing_auth")?;
+    for k in [p256dh, auth] {
+        if !(10..=512).contains(&k.len()) || !is_base64url(k) { return Err("invalid_key"); }
+    }
+    Ok(json!({"endpoint": endpoint,
+              "expirationTime": v["expirationTime"].clone(),
+              "keys": {"p256dh": p256dh, "auth": auth}}))
+}
+/// Insert or replace by endpoint. Returns true when newly added.
+pub fn upsert_subscription(list: &mut Vec<Value>, sub: Value) -> bool {
+    let ep = sub["endpoint"].as_str().unwrap_or("").to_string();
+    if let Some(slot) = list.iter_mut().find(|x| x["endpoint"].as_str() == Some(&ep)) {
+        *slot = sub; false
+    } else { list.push(sub); true }
+}
+pub fn remove_subscription(list: &mut Vec<Value>, endpoint: &str) -> bool {
+    let before = list.len();
+    list.retain(|x| x["endpoint"].as_str() != Some(endpoint));
+    list.len() != before
+}
+pub struct PushState { subs: Mutex<Vec<Value>>, file: Option<PathBuf> }
+fn push_subscriptions_file() -> Option<PathBuf> {
+    if let Ok(v) = std::env::var("PUSH_SUBSCRIPTIONS_FILE") {
+        let v = v.trim().to_string();
+        return if v.is_empty() { None } else { Some(PathBuf::from(v)) };
+    }
+    std::env::var("HOME").ok().filter(|h| !h.is_empty())
+        .map(|h| PathBuf::from(h).join(".local/state/taiwan-rent-burden/push-subscriptions.json"))
+}
+fn load_push_state() -> Arc<PushState> {
+    let file = push_subscriptions_file();
+    let mut subs: Vec<Value> = Vec::new();
+    if let Some(f) = &file {
+        if let Ok(text) = std::fs::read_to_string(f) {
+            match serde_json::from_str::<Vec<Value>>(&text) {
+                Ok(v) => subs = v.into_iter()
+                    .filter_map(|x| validate_subscription(&x).ok()).collect(),
+                Err(_) => eprintln!("warning: push subscriptions file unreadable/corrupt; starting empty"),
+            }
+        }
+    }
+    Arc::new(PushState { subs: Mutex::new(subs), file })
+}
+/// Persist subscriptions (mode 600 on Unix). Returns storage label; the
+/// endpoint values are never logged or returned by any API.
+fn persist_push(state: &PushState, list: &[Value]) -> &'static str {
+    let Some(file) = &state.file else { return "memory_only" };
+    let write = (|| -> std::io::Result<()> {
+        if let Some(parent) = file.parent() { std::fs::create_dir_all(parent)?; }
+        let tmp = file.with_extension(format!("json.tmp{}", std::process::id()));
+        std::fs::write(&tmp, serde_json::to_string(list).unwrap_or_else(|_| "[]".into()))?;
+        #[cfg(unix)] {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600));
+        }
+        std::fs::rename(&tmp, file)
+    })();
+    if write.is_ok() { "file" } else { "memory_only_persist_failed" }
+}
+async fn manifest() -> Response {
+    touch();
+    ([(header::CONTENT_TYPE, "application/manifest+json; charset=utf-8"),
+      (header::CACHE_CONTROL, "public, max-age=3600")], MANIFEST).into_response()
+}
+async fn sw_js() -> Response {
+    touch();
+    ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"),
+      (header::CACHE_CONTROL, "no-cache"),
+      (header::HeaderName::from_static("service-worker-allowed"), "/")], SW_JS).into_response()
+}
+async fn offline_page() -> Html<&'static str> { touch(); Html(OFFLINE) }
+async fn icon(Path(name): Path<String>) -> Response {
+    touch();
+    let bytes: &[u8] = match name.as_str() {
+        "icon-192.png" => ICON_192,
+        "icon-512.png" => ICON_512,
+        "icon-maskable-512.png" => ICON_MASKABLE_512,
+        _ => return (StatusCode::NOT_FOUND,
+                     Json(json!({"error":"icon_not_found","verdict":"cannot_judge"}))).into_response(),
+    };
+    ([(header::CONTENT_TYPE, "image/png"),
+      (header::CACHE_CONTROL, "public, max-age=86400")], bytes).into_response()
+}
+async fn api_push_config() -> Json<Value> {
+    touch();
+    match vapid_public_key() {
+        Some(key) => Json(json!({"push_enabled": true, "vapid_public_key": key,
+            "verdict": "configured", "sending": "not_implemented",
+            "note": "Subscriptions are stored only; this server does not send pushes yet. No push delivery is claimed."})),
+        None => Json(json!({"push_enabled": false, "vapid_public_key": null,
+            "verdict": "cannot_judge", "sending": "not_implemented",
+            "note": "VAPID_PUBLIC_KEY is not set or invalid; Web Push is not enabled. Set a valid VAPID public key to enable subscription storage. Sending is not implemented."})),
+    }
+}
+async fn api_push_subscribe(State(state): State<Arc<PushState>>, Json(body): Json<Value>) -> impl IntoResponse {
+    touch();
+    if vapid_public_key().is_none() {
+        return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"stored": false,
+            "push_enabled": false, "verdict": "cannot_judge", "sending": "not_implemented",
+            "note": "VAPID_PUBLIC_KEY is not set or invalid; push is not enabled and nothing was stored."}))).into_response();
+    }
+    let sub = match validate_subscription(&body) {
+        Ok(v) => v,
+        Err(e) => return (StatusCode::BAD_REQUEST, Json(json!({"stored": false,
+            "error": e, "verdict": "cannot_judge", "sending": "not_implemented"}))).into_response(),
+    };
+    let mut list = state.subs.lock().unwrap_or_else(|e| e.into_inner());
+    let is_new = upsert_subscription(&mut list, sub);
+    let storage = persist_push(&state, &list);
+    let count = list.len();
+    Json(json!({"stored": true, "already_existed": !is_new, "subscriptions": count,
+        "storage": storage, "verdict": "stored_not_sent", "sending": "not_implemented",
+        "note": "Subscription stored only; no push was sent and none will be sent until a sender is implemented."})).into_response()
+}
+async fn api_push_unsubscribe(State(state): State<Arc<PushState>>, Json(body): Json<Value>) -> impl IntoResponse {
+    touch();
+    let endpoint = body["endpoint"].as_str().unwrap_or("");
+    if endpoint.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"removed": false,
+            "error": "missing_endpoint", "verdict": "cannot_judge"}))).into_response();
+    }
+    let mut list = state.subs.lock().unwrap_or_else(|e| e.into_inner());
+    let removed = remove_subscription(&mut list, endpoint);
+    let storage = persist_push(&state, &list);
+    Json(json!({"removed": removed, "subscriptions": list.len(), "storage": storage,
+        "sending": "not_implemented"})).into_response()
+}
+
 async fn api_counties() -> Json<Value> { touch(); Json(data()) }
 async fn api_sources() -> Json<Value> { touch(); Json(json!({"sources":[
  {"name":"MOI real-price registry quarterly batch (plvr.land.moi.gov.tw / data.gov.tw dataset 18703)","key_required":false,"status":"verified_live_2026-12-26","note":"Aggregated medians only; address and personal columns dropped at ingest."},
@@ -485,7 +648,13 @@ async fn main() {
     let idle: u64 = std::env::var("IDLE_TIMEOUT_SECS").ok().and_then(|v|v.parse().ok()).unwrap_or(600);
     if idle > 0 { tokio::spawn(async move { loop { tokio::time::sleep(Duration::from_secs(15)).await;
         if now().saturating_sub(LAST.load(Ordering::Relaxed)) >= idle { std::process::exit(0); } } }); }
+    let push_state = load_push_state();
     let app = Router::new().route("/", get(index)).route("/api/health", get(health))
+        .route("/manifest.webmanifest", get(manifest)).route("/sw.js", get(sw_js))
+        .route("/offline.html", get(offline_page)).route("/icons/{name}", get(icon))
+        .route("/api/push/config", get(api_push_config))
+        .route("/api/push/subscribe", post(api_push_subscribe))
+        .route("/api/push/unsubscribe", post(api_push_unsubscribe))
         .route("/api/counties", get(api_counties)).route("/api/county", get(api_county))
         .route("/api/compare", get(api_compare)).route("/api/sources", get(api_sources))
         .route("/api/calc/rent-burden", get(api_burden)).route("/api/calc/subsidy", get(api_subsidy))
@@ -496,7 +665,8 @@ async fn main() {
         .route("/ogc/collections/{id}", get(ogc_collection))
         .route("/ogc/collections/{id}/items", get(ogc_items))
         .route("/ogc/collections/{id}/items/{fid}", get(ogc_item))
-        .route("/wfs", get(wfs)).route("/wms", get(wms));
+        .route("/wfs", get(wfs)).route("/wms", get(wms))
+        .with_state(push_state);
     // systemd socket activation: fd 3 when LISTEN_FDS>=1
     if std::env::var("LISTEN_FDS").ok().and_then(|v|v.parse::<i32>().ok()).unwrap_or(0) >= 1 {
         #[cfg(unix)] {
@@ -588,6 +758,46 @@ mod tests {
         q.insert("crs".into(), "CRS:84".into());
         q.insert("bbox".into(), "118.0,21.0,122.1,26.5".into());
         assert_eq!(wms_bbox(&q), Some((118.0, 21.0, 122.1, 26.5)));
+    }
+
+    #[test] fn pwa_manifest_sw_offline_assets() {
+        let m: Value = serde_json::from_str(MANIFEST).unwrap();
+        assert_eq!(m["display"], "standalone");
+        assert_eq!(m["start_url"], "/");
+        assert!(m["name"].as_str().unwrap().contains("Taiwan Rent Burden"));
+        let icons = m["icons"].as_array().unwrap();
+        assert_eq!(icons.len(), 3);
+        assert!(icons.iter().any(|i| i["purpose"] == "maskable"));
+        for png in [ICON_192, ICON_512, ICON_MASKABLE_512] {
+            assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+        }
+        assert!(SW_JS.contains("stale-while-revalidate"));
+        assert!(SW_JS.contains("/offline.html"));
+        assert!(SW_JS.contains("cannot_judge"));
+        assert!(SW_JS.contains("showNotification"));
+        assert!(OFFLINE.contains("You are offline"));
+        assert!(OFFLINE.contains("目前離線"));
+    }
+    #[test] fn push_vapid_and_subscription_validation() {
+        assert!(valid_vapid_key(&"A".repeat(87)));
+        assert!(!valid_vapid_key(""));
+        assert!(!valid_vapid_key("too-short"));
+        assert!(!valid_vapid_key(&"!".repeat(87)));
+        let good = json!({"endpoint": "https://push.example.com/sub/abc",
+            "expirationTime": null,
+            "keys": {"p256dh": "B".repeat(87), "auth": "C".repeat(22)}});
+        assert!(validate_subscription(&good).is_ok());
+        let http = json!({"endpoint": "http://push.example.com/sub/abc",
+            "keys": {"p256dh": "B".repeat(87), "auth": "C".repeat(22)}});
+        assert_eq!(validate_subscription(&http), Err("endpoint_must_be_https"));
+        let nokeys = json!({"endpoint": "https://push.example.com/x"});
+        assert!(validate_subscription(&nokeys).is_err());
+        let mut list: Vec<Value> = Vec::new();
+        assert!(upsert_subscription(&mut list, validate_subscription(&good).unwrap()));
+        assert!(!upsert_subscription(&mut list, validate_subscription(&good).unwrap()));
+        assert_eq!(list.len(), 1);
+        assert!(remove_subscription(&mut list, "https://push.example.com/sub/abc"));
+        assert!(!remove_subscription(&mut list, "https://push.example.com/sub/abc"));
     }
     #[test] fn data_has_22_counties_and_nulls_not_zero() {
         let cs = counties(); assert_eq!(cs.len(), 22);

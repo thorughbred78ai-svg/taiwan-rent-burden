@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0369a1">
+<title>離線 Offline — 台灣租屋負擔 Taiwan Rent Burden</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+main{max-width:640px;margin:auto;padding:40px 20px}.card{background:#1e293b;border-radius:12px;padding:20px}
+button{padding:10px 18px;border-radius:8px;border:1px solid #475569;background:#0369a1;color:#e2e8f0;cursor:pointer}
+.warn{color:#fbbf24}</style></head><body><main><div class="card">
+<h1 id="t"></h1><p id="p1"></p><p class="warn" id="p2"></p>
+<button id="retry" onclick="location.href='/'"></button>
+</div></main><script>
+var en=false;try{en=(localStorage.getItem("rent-burden-lang")==="en")||
+  new URLSearchParams(location.search).get("lang")==="en";}catch(e){}
+document.documentElement.lang=en?"en":"zh-Hant";
+document.getElementById("t").textContent=en?"You are offline":"目前離線";
+document.getElementById("p1").textContent=en
+  ?"No network connection and no cached app shell is available yet. If you opened this app online before, reopen it from the home screen to use the cached tables and calculators; map tiles are not cached and may stay blank."
+  :"目前沒有網路，且尚無可用的快取主畫面。若曾在有網路時開啟過本工具，可從主畫面重新開啟使用快取的表格與試算；地圖圖磚未快取，可能空白。";
+document.getElementById("p2").textContent=en
+  ?"Offline data may be stale. Cannot-judge is never safe; figures are estimates only."
+  :"離線資料可能已過期。無法判讀絕不標示安全；所有數字僅為試算。";
+document.getElementById("retry").textContent=en?"Retry":"重新連線";
+window.addEventListener("online",function(){location.href="/";});
+</script></body></html>

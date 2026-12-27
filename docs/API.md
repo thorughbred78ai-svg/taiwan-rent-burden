@@ -16,6 +16,13 @@ Base: `http://127.0.0.1:8932` (localhost only)
 | `GET /api/social-housing?q=&county=&district=&progress=` | Taipei social-housing projects (86), keyword/county/district/progress filters |
 | `GET /api/social-housing/stats` | Totals by progress/district and coverage note |
 | `GET /api/sources` | Data sources and verification status |
+| `GET /manifest.webmanifest` | PWA manifest (bilingual name, original PNG icons) |
+| `GET /sw.js` | Service worker: app-shell precache, API stale-while-revalidate, offline fallback, push display |
+| `GET /offline.html` | Bilingual offline page |
+| `GET /icons/icon-192.png` / `icon-512.png` / `icon-maskable-512.png` | PWA icons |
+| `GET /api/push/config` | Web Push config: `push_enabled`, `vapid_public_key` (from `VAPID_PUBLIC_KEY` env), `verdict` (`configured` / `cannot_judge`), `sending: not_implemented` |
+| `POST /api/push/subscribe` | Store a PushSubscription (https endpoint + keys validated); 503 `cannot_judge` when VAPID unset. Stored only, never sent to |
+| `POST /api/push/unsubscribe` | Remove a stored subscription by `endpoint` |
 
 | `GET /ogc` | OGC API - Features landing page |
 | `GET /ogc/conformance` | OGC conformance classes |

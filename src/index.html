@@ -1,5 +1,9 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taiwan Rent Burden</title><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<title>Taiwan Rent Burden</title><meta name="theme-color" content="#0369a1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png"><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 /* MapLibre GL JS compatibility layer (stage-1 migration, 2026-12-27).
@@ -720,7 +724,12 @@ button{background:#0369a1;cursor:pointer}a{color:#7dd3fc}.warn{color:#fbbf24}.gr
 <h1 id="t_title"></h1><p id="t_sub"></p>
 <button onclick="setLang('zh')">zh-TW</button><button onclick="setLang('en')">English</button>
 <a href="/api/export.csv"><button id="t_csv"></button></a>
-<div style="padding:6px 0;font-size:13px">OGC: <a href="/ogc" target="_blank" rel="noopener">OGC API Features</a> · <a href="/ogc/collections" target="_blank" rel="noopener">Collections</a> · <a href="/wfs?service=WFS&amp;version=2.0.0&amp;request=GetCapabilities" target="_blank" rel="noopener">WFS 2.0</a> · <a href="/wms?service=WMS&amp;version=1.3.0&amp;request=GetCapabilities" target="_blank" rel="noopener">WMS 1.3</a> <span>（縣市租金＋社宅 2 collections；無法判讀絕不標示安全）</span></div>
+<div style="padding:6px 0;font-size:13px">OGC: <a href="/ogc" target="_blank" rel="noopener">OGC API Features</a> · <a href="/ogc/collections" target="_blank" rel="noopener">Collections</a> · <a href="/wfs?service=WFS&amp;version=2.0.0&amp;request=GetCapabilities" target="_blank" rel="noopener">WFS 2.0</a> · <a href="/wms?service=WMS&amp;version=1.3.0&amp;request=GetCapabilities" target="_blank" rel="noopener">WMS 1.3</a> <span id="t_ogcnote"></span></div>
+<div id="offlineBanner" class="card warn" style="display:none" role="status"></div>
+<div class="card"><h2 id="t_pwa"></h2><p id="t_pwadesc"></p>
+<button id="b_install" disabled></button> <span id="t_installhint"></span>
+<p id="t_pushstatus" role="status"></p>
+<button id="b_push" disabled></button><button id="b_push_off" style="display:none"></button></div>
 <div class="card"><h2 id="t_map"></h2><p id="t_mapnote"></p><div id="map" role="application" aria-label="rent map"></div></div>
 <div class="card"><h2 id="t_table"></h2><div style="overflow:auto"><table id="tbl"></table></div><p class="warn" id="t_note"></p></div>
 <div class="grid">
@@ -766,6 +775,17 @@ socialnote:"臺北都發局免金鑰 API 實測串接（86 案，含新北 2 案
 foot:"資料：內政部實價登錄季批次（data.gov.tw 資料集 18703）；補貼級距：行政院公報 2026-01-09／2026-10-13。資格與核定以主管機關為準。",
 cols:["縣市","租賃筆數","中位月租","每坪租金","買賣筆數","中位總價","每坪售價"],
 kinds:[["none","無"],["single_youth","單身青年 1.2"],["newlywed_pre2026","新婚(2025前) 1.3"],["newlywed_2026","新婚(2026起) 1.5"],["children_pre2026","育兒(2025前)"],["children_2026","育兒(2026起新生兒)"],["economic","經濟弱勢 1.4"],["social","社會弱勢 1.2"]],
+ogcnote:"（縣市租金＋社宅 2 collections；無法判讀絕不標示安全）",
+pwa:"離線使用與安裝（PWA）",pwadesc:"可安裝到主畫面；曾開啟過的表格與試算 API 會快取，離線時顯示快取資料（可能過期），地圖圖磚未快取、離線可能空白。無法判讀絕不標示安全。",
+install:"安裝到主畫面",installHint:"若按鈕無法使用，請用瀏覽器選單的「安裝應用程式／加到主畫面」。",
+installed:"已安裝（獨立視窗模式）。",offline:"目前離線：顯示快取資料，可能已過期。無法判讀絕不標示安全。",
+pushEnable:"啟用推播訂閱",pushDisable:"取消推播訂閱",pushChecking:"推播狀態確認中…",
+pushReady:"推播訂閱可用：訂閱後僅儲存於伺服器，目前不會發送任何推播。",
+pushDisabled:"推播未啟用（cannot_judge）：伺服器未設定 VAPID_PUBLIC_KEY，不會假造推播成功。",
+pushDenied:"通知權限已被拒絕，請在瀏覽器設定中允許通知後再試。",
+pushSubscribed:"已訂閱並儲存於伺服器；目前僅儲存、不發送推播（stored, not sent）。",
+pushUnsubscribed:"已取消訂閱。",pushUnsupported:"此瀏覽器不支援 Web Push 或 Service Worker，推播無法判讀（cannot_judge）。",
+pushError:"推播訂閱失敗，未儲存、未發送。請檢查網路後再試。",
 nodata:"無法判讀"},
 en:{title:"Taiwan Rent Burden and Social Housing GIS",sub:"Aggregated medians from the keyless real-price registry quarterly batch, rent-subsidy estimate, and price/rent-to-income ratios. Unofficial tool, Creator: HHHuang.",
 csv:"Download CSV",map:"County rent GIS (centroid bubble map)",mapnote:"Bubble size = median monthly rent; points are approximate county centroids, not boundaries. Counties without data get no bubble and are cannot-judge, never marked safe.",
@@ -778,10 +798,21 @@ socialnote:"Taipei UDD keyless API connected live (86 projects incl. 2 in New Ta
 foot:"Data: MOI real-price registry quarterly batch (data.gov.tw dataset 18703); subsidy tiers: Executive Yuan Gazette 2026-01-09 / 2026-10-13. Eligibility and approval rest with the authority.",
 cols:["County","Rent n","Median rent","Rent/ping","Sale n","Median price","Price/ping"],
 kinds:[["none","None"],["single_youth","Single youth 1.2"],["newlywed_pre2026","Newlywed pre-2026 1.3"],["newlywed_2026","Newlywed 2026+ 1.5"],["children_pre2026","Children pre-2026"],["children_2026","Children born 2026+"],["economic","Economic hardship 1.4"],["social","Social hardship 1.2"]],
+ogcnote:"(2 collections: county rents + social housing; cannot-judge is never marked safe)",
+pwa:"Offline use and install (PWA)",pwadesc:"Installable to the home screen. Previously loaded tables and calculator APIs are cached for offline use (may be stale); map tiles are not cached and may stay blank offline. Cannot-judge is never marked safe.",
+install:"Install app",installHint:"If the button is unavailable, use the browser menu: Install app / Add to Home Screen.",
+installed:"Installed (standalone window mode).",offline:"You are offline: showing cached data, which may be stale. Cannot-judge is never marked safe.",
+pushEnable:"Enable push subscription",pushDisable:"Unsubscribe from push",pushChecking:"Checking push status...",
+pushReady:"Push subscription is available: subscribing only stores the subscription on the server; no pushes are sent yet.",
+pushDisabled:"Push is not enabled (cannot_judge): the server has no VAPID_PUBLIC_KEY set. No push success is faked.",
+pushDenied:"Notification permission was denied; allow notifications in browser settings and retry.",
+pushSubscribed:"Subscribed and stored on the server; stored only, no pushes are sent (stored, not sent).",
+pushUnsubscribed:"Unsubscribed.",pushUnsupported:"This browser does not support Web Push or Service Workers; push is cannot-judge.",
+pushError:"Push subscription failed; nothing was stored or sent. Check the network and retry.",
 nodata:"cannot-judge"}};
 let lang="zh",DATA=null,MAP=null,LAYER=null,MARKERS={},SOCIAL=null,SMAP=null,SLAYER=null;
 const fmt=v=>v==null?L[lang].nodata:Number(v).toLocaleString("en-US");
-function setLang(x){lang=x;document.documentElement.lang=x=="zh"?"zh-Hant":"en";render();}
+function setLang(x){lang=x;document.documentElement.lang=x=="zh"?"zh-Hant":"en";try{localStorage.setItem("rent-burden-lang",x);}catch(e){}render();}
 function render(){const t=L[lang];
  t_title.textContent=t.title;t_sub.textContent=t.sub;t_csv.textContent=t.csv;t_map.textContent=t.map;t_mapnote.textContent=t.mapnote;
  t_table.textContent=t.table;t_note.textContent=t.note;t_burden.textContent=t.burden;l_rent.textContent=t.rent;l_income.textContent=t.income;
@@ -789,8 +820,12 @@ function render(){const t=L[lang];
  t_afford.textContent=t.afford;l_price.textContent=t.price;l_annual.textContent=t.annual;l_loan.textContent=t.loan;l_rate.textContent=t.rate;l_years.textContent=t.years;
  t_compare.textContent=t.compare;t_social.textContent=t.social;t_socialnote.textContent=t.socialnote;t_foot.textContent=t.foot;
  b_calc1.textContent=b_calc2.textContent=b_calc3.textContent=b_cmp.textContent=t.calc;
+ t_ogcnote.textContent=t.ogcnote;t_pwa.textContent=t.pwa;t_pwadesc.textContent=t.pwadesc;
+ b_install.textContent=t.install;t_installhint.textContent=standalone?t.installed:t.installHint;
+ b_push.textContent=t.pushEnable;b_push_off.textContent=t.pushDisable;
+ t_pushstatus.textContent=t[pushStatusKey]||t.pushChecking;updateOfflineBanner();
  kind.innerHTML=t.kinds.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("");
- if(!DATA)return;const cs=DATA.counties;
+ if(!DATA||!Array.isArray(DATA.counties))return;const cs=DATA.counties;
  tbl.innerHTML="<tr>"+t.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+cs.map(c=>`<tr data-code="${c.code}" style="cursor:pointer" onclick="locateCounty('${c.code}')"><td>${lang=="zh"?c.name_zh:c.name_en}</td><td>${c.rent_n}</td><td>${fmt(c.rent_median)}</td><td>${fmt(c.rent_per_ping)}</td><td>${c.sale_n}</td><td>${fmt(c.sale_median)}</td><td>${fmt(c.sale_per_ping)}</td></tr>`).join("");
  const opts=cs.map(c=>`<option value="${c.code}">${lang=="zh"?c.name_zh:c.name_en}</option>`).join("");ca.innerHTML=opts;cb.innerHTML=opts;cb.value="h";
  drawMap(cs);renderSocial();
@@ -819,7 +854,7 @@ function locateCounty(code){const m=MARKERS[code];if(m&&MAP){MAP.flyTo(m.getLatL
 
 const PROG={completed:["已完工","#22c55e"],under_construction_or_pending:["施工中及待開工","#f59e0b"],planning:["規劃中","#38bdf8"],urban_renewal_shareback:["都更聯開分回","#a78bfa"]};
 function progLabel(x){return lang=="zh"?x.progress_zh:x.progress_en.replaceAll("_"," ");}
-function renderSocial(){const t=L[lang];if(!SOCIAL)return;
+function renderSocial(){const t=L[lang];if(!SOCIAL||!Array.isArray(SOCIAL.projects))return;
  const all=SOCIAL.projects;const st={households_total:all.reduce((a,x)=>a+(x.households||0),0),by_progress:{}};all.forEach(x=>st.by_progress[x.progress_zh]=(st.by_progress[x.progress_zh]||0)+1);
  t_socialstats.textContent=(lang=="zh"?`共 ${all.length} 案、規劃 ${fmt(st.households_total)} 戶（已完工 ${st.by_progress?.["已完工"]||0}、施工中及待開工 ${st.by_progress?.["施工中及待開工"]||0}、規劃中 ${st.by_progress?.["規劃中"]||0}），資料日期 ${SOCIAL.fetched}`
   :`${all.length} projects, ${fmt(st.households_total)} planned households (completed ${st.by_progress?.["已完工"]||0}, under construction/pending ${st.by_progress?.["施工中及待開工"]||0}, planning ${st.by_progress?.["規劃中"]||0}), fetched ${SOCIAL.fetched}`);
@@ -855,6 +890,84 @@ async function calcBurden(){out1.textContent=JSON.stringify(await j(`/api/calc/r
 async function calcSubsidy(){out2.textContent=JSON.stringify(await j(`/api/calc/subsidy?zone=${zone.value}&level=${level.value}&rent=${rent.value}&kind=${kind.value}&children=${children.value}`),null,1);}
 async function calcAfford(){out3.textContent=JSON.stringify(await j(`/api/calc/affordability?price=${price.value}&annual_income=${annual.value}&loan_ratio_pct=${loan.value}&rate_pct=${rate.value}&years=${years.value}`),null,1);}
 async function compare(){out4.textContent=JSON.stringify(await j(`/api/compare?a=${ca.value}&b=${cb.value}`),null,1);}
+
+/* ---- PWA: service worker, install prompt, offline banner, Web Push ---- */
+let deferredInstall=null,pushStatusKey="pushChecking",pushConfig=null;
+const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+function updateOfflineBanner(){const b=document.getElementById("offlineBanner");if(!b)return;
+ b.style.display=navigator.onLine?"none":"block";b.textContent=L[lang].offline;}
+window.addEventListener("online",updateOfflineBanner);
+window.addEventListener("offline",updateOfflineBanner);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;
+ const b=document.getElementById("b_install");if(b&&!standalone)b.disabled=false;});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;
+ const b=document.getElementById("b_install");if(b)b.disabled=true;
+ const h=document.getElementById("t_installhint");if(h)h.textContent=L[lang].installed;});
+function setPushStatus(key){pushStatusKey=key;
+ const el=document.getElementById("t_pushstatus");if(el)el.textContent=L[lang][key]||key;}
+function urlBase64ToUint8Array(base64){const pad="=".repeat((4-base64.length%4)%4);
+ const raw=atob((base64+pad).replaceAll("-","+").replaceAll("_","/"));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function refreshPushStatus(){
+ const btn=document.getElementById("b_push"),off=document.getElementById("b_push_off");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+  setPushStatus("pushUnsupported");if(btn)btn.disabled=true;return;}
+ if(!navigator.onLine)return; // keep last known status; no fetch while offline
+ try{pushConfig=await j("/api/push/config");}catch(e){setPushStatus("pushError");return;}
+ if(!pushConfig||!pushConfig.push_enabled||!pushConfig.vapid_public_key){
+  setPushStatus("pushDisabled");if(btn)btn.disabled=true;if(off)off.style.display="none";return;}
+ if(Notification.permission==="denied"){setPushStatus("pushDenied");if(btn)btn.disabled=true;return;}
+ try{const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(sub){setPushStatus("pushSubscribed");if(btn)btn.disabled=true;if(off)off.style.display="";}
+  else{setPushStatus("pushReady");if(btn)btn.disabled=false;if(off)off.style.display="none";}
+ }catch(e){setPushStatus("pushError");}
+}
+async function enablePush(){
+ try{
+  if(!pushConfig||!pushConfig.push_enabled){setPushStatus("pushDisabled");return;}
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){setPushStatus("pushDenied");return;}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,
+    applicationServerKey:urlBase64ToUint8Array(pushConfig.vapid_public_key)});
+  const r=await fetch("/api/push/subscribe",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(sub.toJSON())});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok&&d.stored){setPushStatus("pushSubscribed");
+   document.getElementById("b_push").disabled=true;
+   document.getElementById("b_push_off").style.display="";}
+  else setPushStatus("pushError");
+ }catch(e){setPushStatus("pushError");}
+}
+async function disablePush(){
+ try{const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(sub){await fetch("/api/push/unsubscribe",{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{});
+   await sub.unsubscribe();}
+  setPushStatus("pushUnsubscribed");
+  document.getElementById("b_push").disabled=false;
+  document.getElementById("b_push_off").style.display="none";
+ }catch(e){setPushStatus("pushError");}
+}
+function initPwa(){
+ const ib=document.getElementById("b_install");
+ if(ib){ib.disabled=true;ib.addEventListener("click",async()=>{
+   if(!deferredInstall)return;deferredInstall.prompt();
+   await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;ib.disabled=true;});}
+ const pb=document.getElementById("b_push");if(pb)pb.addEventListener("click",enablePush);
+ const po=document.getElementById("b_push_off");if(po)po.addEventListener("click",disablePush);
+ updateOfflineBanner();
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js",{scope:"/"})
+   .then(()=>refreshPushStatus())
+   .catch(()=>setPushStatus("pushUnsupported"));
+ }else setPushStatus("pushUnsupported");
+}
+initPwa();
 j("/api/social-housing").then(d=>{SOCIAL=d;renderSocial();});
 j("/api/counties").then(d=>{DATA=d;if(new URLSearchParams(location.search).get("lang")=="en")lang="en";render();});
 </script></body></html>
