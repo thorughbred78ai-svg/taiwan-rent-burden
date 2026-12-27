@@ -16,3 +16,16 @@ Base: `http://127.0.0.1:8932` (localhost only)
 | `GET /api/social-housing?q=&county=&district=&progress=` | Taipei social-housing projects (86), keyword/county/district/progress filters |
 | `GET /api/social-housing/stats` | Totals by progress/district and coverage note |
 | `GET /api/sources` | Data sources and verification status |
+
+| `GET /ogc` | OGC API - Features landing page |
+| `GET /ogc/conformance` | OGC conformance classes |
+| `GET /ogc/collections` | 2 collections: `rent-counties` (22), `social-housing` (86) |
+| `GET /ogc/collections/{id}` | One collection metadata |
+| `GET /ogc/collections/{id}/items?bbox=minLon,minLat,maxLon,maxLat&limit=&offset=&q=&county=&district=&progress=` | GeoJSON features (CRS84); null geometry kept for 6 social-housing projects without coordinates |
+| `GET /ogc/collections/{id}/items/{fid}` | One GeoJSON feature (county code e.g. `a`, or `sh-001`) |
+| `GET /wfs?service=WFS&version=2.0.0&request=GetCapabilities` | WFS 2.0 capabilities |
+| `GET /wfs?service=WFS&version=2.0.0&request=DescribeFeatureType` | WFS feature schema (XSD) |
+| `GET /wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=rentburden:rent-counties&bbox=&count=&startIndex=&outputFormat=application/geo+json` | WFS GetFeature, GML (default) or GeoJSON; `typeNames=all` for both |
+| `GET /wms?service=WMS&version=1.3.0&request=GetCapabilities` | WMS 1.3 capabilities |
+| `GET /wms?service=WMS&version=1.3.0&request=GetMap&layers=rent-counties,social-housing&crs=CRS:84&bbox=118,21,122.1,26.5&width=800&height=600&format=image/svg+xml` | WMS GetMap (SVG or BMP; EPSG:4326 uses lat,lon axis order) |
+| `GET /wms?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=social-housing&crs=CRS:84&bbox=&width=&height=&i=&j=` | Nearest feature within 12 px as GeoJSON |

@@ -29,6 +29,7 @@
 
 - 資料實測（2026-12-26）：115S3 季批次 zip 可免金鑰下載（約 16 MB、237 檔）；聚合後只保留中位數與筆數，地址與個資欄位匯入時即丟棄、不儲存。
 - 社會住宅進度 GIS（v1.1.0）：臺北市都發局免金鑰 BigData API 實測串接 86 案（規劃 24,840 戶；已完工 58、施工中及待開工 11、規劃中 15、都更聯開分回 2；含新北 2 案，6 案無座標只進清單），關鍵字/縣市/區別/進度搜尋＋地圖點選。內政部 pip.moi.gov.tw 程式存取被 WAF 拒絕、臺中開放資料 API 需授權且無座標（2026-12-26 實測），其他縣市只提供官方入口，無法判讀、不假造。
+- OGC 服務（v1.3.0）：OGC API Features（`/ogc`、`/ogc/collections`）＋ WFS 2.0（`/wfs`）＋ WMS 1.3（`/wms`，SVG/BMP、GetFeatureInfo），2 collections：`rent-counties`（22 縣市中心點，中位租金/房價）與 `social-housing`（86 案，6 案無座標 geometry 為 null、不假造）；支援 bbox/limit/offset/q/county/district/progress 篩選，可接 QGIS。縣市點為概略中心、非行政界線。
 - 無法判讀絕不標示安全；補貼與負擔皆為試算，資格與核定以主管機關為準。補貼級距區有行政區例外，可自行覆寫 A/B/C/D。
 - 執行：`cargo run --release` 後開啟 http://127.0.0.1:8932 （僅綁本機）。systemd socket activation 範例在 `systemd/`，閒置 600 秒自動退出（`IDLE_TIMEOUT_SECS=0` 停用）。
 - 更新資料：`python3 scripts/refresh_data.py 115S3`（換季代碼）；社宅：`python3 scripts/refresh_social.py`。
@@ -39,6 +40,7 @@ Unofficial open-source tool (Creator: HHHuang): aggregates county rent/sale medi
 
 - Verified live 2026-12-26: the 115S3 quarterly zip downloads without a key (~16 MB, 237 files); only medians and counts are kept, address/personal columns are dropped at ingest and never stored.
 - Social-housing progress GIS (v1.1.0): Taipei UDD keyless BigData API connected live, 86 projects (24,840 planned households; 58 completed, 11 under construction/pending, 15 planning, 2 urban-renewal shareback; incl. 2 in New Taipei, 6 without coordinates are list-only), keyword/county/district/progress search plus map popups. MOI pip.moi.gov.tw rejects programmatic access (WAF) and Taichung open-data API requires auth with no coordinates (probed 2026-12-26); other counties are official-portal links only, cannot-judge, never invented.
+- OGC services (v1.3.0): OGC API Features (`/ogc`, `/ogc/collections`), WFS 2.0 (`/wfs`) and WMS 1.3 (`/wms`, SVG/BMP, GetFeatureInfo) with 2 collections: `rent-counties` (22 county centroids, median rent/price) and `social-housing` (86 projects; 6 without coordinates keep null geometry, never invented). Supports bbox/limit/offset/q/county/district/progress filters; QGIS-ready. County points are approximate centroids, not boundaries.
 - Cannot-judge is never marked safe; subsidy and burden figures are estimates, eligibility and approval rest with the authority. District-level subsidy exceptions exist; zone A/B/C/D is user-overridable.
 - Run: `cargo run --release`, open http://127.0.0.1:8932 (localhost only). systemd socket-activation units in `systemd/`; exits after 600 s idle (`IDLE_TIMEOUT_SECS=0` disables).
 - Refresh data: `python3 scripts/refresh_data.py 115S3` (change the season code); social housing: `python3 scripts/refresh_social.py`.
