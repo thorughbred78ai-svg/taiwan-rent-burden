@@ -152,16 +152,19 @@ async fn main() {
         #[cfg(unix)] {
             use std::os::unix::io::FromRawFd;
             let std_listener = unsafe { std::net::TcpListener::from_raw_fd(3) };
-            std_listener.set_nonblocking(true).expect("nonblocking");
-            let listener = tokio::net::TcpListener::from_std(std_listener).expect("tokio listener");
-            axum::serve(listener, app).await.expect("serve"); return;
+            if let Err(e) = std_listener.set_nonblocking(true) { eprintln!("error: socket-activation listener: {e}"); std::process::exit(1); }
+            let listener = match tokio::net::TcpListener::from_std(std_listener) { Ok(v) => v, Err(e) => { eprintln!("error: socket-activation listener: {e}"); std::process::exit(1); } };
+            if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); } return;
         }
     }
     let port: u16 = std::env::var("PORT").ok().and_then(|v|v.parse().ok()).unwrap_or(8932);
-    let addr = SocketAddr::from(([127,0,0,1], port));
-    let listener = tokio::net::TcpListener::bind(addr).await.expect("bind 127.0.0.1");
+    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| format!("127.0.0.1:{port}"));
+    let listener = match tokio::net::TcpListener::bind(&addr).await {
+        Ok(v) => v,
+        Err(e) => { eprintln!("error: cannot bind {addr}: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
+    };
     println!("taiwan-rent-burden listening on http://{}", addr);
-    axum::serve(listener, app).await.expect("serve");
+    if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
     let _ = Arc::new(());
 }
 
