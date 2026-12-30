@@ -3,8 +3,7 @@ use serde_json::{json, Value};
 use std::{collections::HashMap, path::PathBuf, sync::{atomic::{AtomicU64, Ordering}, Arc, Mutex}, time::{Duration, SystemTime, UNIX_EPOCH}};
 
 #[cfg(feature = "mimalloc")]
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+service_core::define_global_allocator!();
 
 static DATA: &str = include_str!("../data/counties.json");
 static SOCIAL: &str = include_str!("../data/social_housing.json");
@@ -312,12 +311,10 @@ fn collection_title(id: &str) -> Option<(&'static str, &'static str)> {
     COLLECTIONS.iter().find(|c| c.0 == id).map(|c| (c.1, c.2))
 }
 fn xml_escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
-        .replace('"', "&quot;").replace('\'', "&apos;")
+    tw_data_utils::xml_escape(s)
 }
 fn parse_bbox(s: &str) -> Option<(f64, f64, f64, f64)> {
-    let v: Vec<f64> = s.split(',').filter_map(|x| x.trim().parse().ok()).collect();
-    if v.len() >= 4 && v[0] < v[2] && v[1] < v[3] { Some((v[0], v[1], v[2], v[3])) } else { None }
+    ogc_features::parse_bbox_tuple(s)
 }
 fn in_bbox(p: &Value, bb: Option<(f64, f64, f64, f64)>) -> bool {
     match bb {
@@ -412,10 +409,7 @@ async fn ogc_landing() -> Json<Value> { touch();
             {"href":"/wms?service=WMS&version=1.3.0&request=GetCapabilities","rel":"wms","type":"application/xml"}]}))
 }
 async fn ogc_conformance() -> Json<Value> { touch();
-    Json(json!({"conformsTo":[
-        "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core",
-        "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/oas30",
-        "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson"]}))
+    Json(json!({"conformsTo":ogc_features::CONFORMANCE}))
 }
 async fn ogc_collections() -> Json<Value> { touch();
     let cols: Vec<Value> = COLLECTIONS.iter()
@@ -667,19 +661,8 @@ async fn main() {
         .route("/ogc/collections/{id}/items/{fid}", get(ogc_item))
         .route("/wfs", get(wfs)).route("/wms", get(wms))
         .with_state(push_state);
-    // systemd socket activation: fd 3 when LISTEN_FDS>=1
-    if std::env::var("LISTEN_FDS").ok().and_then(|v|v.parse::<i32>().ok()).unwrap_or(0) >= 1 {
-        #[cfg(unix)] {
-            use std::os::unix::io::FromRawFd;
-            let std_listener = unsafe { std::net::TcpListener::from_raw_fd(3) };
-            if let Err(e) = std_listener.set_nonblocking(true) { eprintln!("error: socket-activation listener: {e}"); std::process::exit(1); }
-            let listener = match tokio::net::TcpListener::from_std(std_listener) { Ok(v) => v, Err(e) => { eprintln!("error: socket-activation listener: {e}"); std::process::exit(1); } };
-            if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); } return;
-        }
-    }
-    let port: u16 = std::env::var("PORT").ok().and_then(|v|v.parse().ok()).unwrap_or(8932);
-    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| format!("127.0.0.1:{port}"));
-    let listener = match tokio::net::TcpListener::bind(&addr).await {
+    let addr = service_core::bind_from_env(8932);
+    let listener = match service_core::runtime::make_listener(&addr).await {
         Ok(v) => v,
         Err(e) => { eprintln!("error: cannot bind {addr}: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
     };
